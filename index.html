@@ -1,1 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090e1c">
+<title>Labeling Hub</title>
 
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#090e1c;
+  color:#f3f4ff;
+  min-height:100vh;
+}
+.container{max-width:1100px;margin:auto;padding:25px}
+header{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:15px 0;
+  border-bottom:1px solid #ffffff18;
+}
+.logo{font-size:21px;font-weight:800;letter-spacing:1px}
+.logo span{color:#9485ff}
+.tagline{font-size:13px;color:#9ba8c5}
+.hero{padding:85px 0 45px}
+.eyebrow{
+  color:#a99cff;font-size:12px;
+  letter-spacing:3px;font-weight:bold;
+  text-transform:uppercase;
+}
+h1{
+  font-size:clamp(38px,7vw,68px);
+  line-height:1.12;margin:20px 0;
+  max-width:800px;
+}
+h1 span{
+  background:linear-gradient(90deg,#a18aff,#57c5ff);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+.description{
+  color:#9ba8c5;font-size:17px;
+  line-height:1.8;max-width:650px;
+}
+.workspace{
+  margin-top:35px;padding:30px;
+  border:1px solid #283452;
+  border-radius:20px;
+  background:linear-gradient(140deg,#151e37,#101729);
+}
+.workspace-header{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;
+}
+.workspace h2{font-size:20px}
+.status{
+  font-size:11px;color:#b8adff;
+  background:#9485ff20;
+  border:1px solid #9485ff55;
+  padding:7px 12px;border-radius:30px;
+}
+.empty{
+  margin-top:25px;padding:45px 15px;
+  text-align:center;border:1px dashed #394766;
+  border-radius:14px;color:#9ba8c5;
+}
+.empty strong{
+  display:block;color:#fff;
+  font-size:17px;margin-bottom:10px;
+}
+footer{
+  margin-top:65px;padding:25px 0;
+  border-top:1px solid #ffffff18;
+  color:#7785a5;font-size:12px;
+}
+@media(max-width:600px){
+  .container{padding:20px}
+  .hero{padding-top:60px}
+  .workspace{padding:20px}
+  .tagline{max-width:140px;text-align:right}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">LABELING <span>HUB</span></div>
+  <div class="tagline">Your Work. Your Guidelines. One Place.</div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">KNOWLEDGE WORKSPACE</div>
+
+    <h1>
+      Everything you need to do your work,
+      <span>in one place.</span>
+    </h1>
+
+    <p class="description">
+      A practical reference for work guidelines,
+      instructions and examples. Helping every
+      team member understand the process and
+      follow the same standards.
+    </p>
+  </section>
+
+  <section class="workspace">
+    <div class="workspace-header">
+      <h2>Workspace</h2>
+      <span class="status">CONTENT COMING SOON</span>
+    </div>
+
+    <div class="empty">
+      <strong>Your reference library is being prepared.</strong>
+      Training materials and work instructions
+      will appear here soon.
+    </div>
+  </section>
+</main>
+
+<footer>
+  Labeling Hub · Work Guidelines
+</footer>
+
+</div>
+</body>
+</html>
