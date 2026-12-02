@@ -1,131 +1,638 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090e1c">
-<title>Labeling Hub</title>
-
+<title>Labeling Hub | Knowledge Workspace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+:root {
+  --bg:#090e1c;
+  --panel:#111a2d;
+  --panel2:#17233a;
+  --border:#26344e;
+  --text:#f1f5ff;
+  --muted:#91a0ba;
+  --purple:#8b5cf6;
+  --blue:#3985ff;
+  --green:#22c58b;
+  --red:#f87171;
+}
+*{box-sizing:border-box}
 body{
-  font-family:Arial,sans-serif;
-  background:#090e1c;
-  color:#f3f4ff;
+  margin:0;
+  background:radial-gradient(ellipse at top,#182344 0%,var(--bg) 55%);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   min-height:100vh;
 }
-.container{max-width:1100px;margin:auto;padding:25px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.container{width:min(1100px,92%);margin:auto}
 header{
-  display:flex;justify-content:space-between;
-  align-items:center;padding:15px 0;
-  border-bottom:1px solid #ffffff18;
+  border-bottom:1px solid var(--border);
+  background:#090e1ceF;
+  position:sticky;top:0;z-index:5;
+  backdrop-filter:blur(14px);
 }
-.logo{font-size:21px;font-weight:800;letter-spacing:1px}
-.logo span{color:#9485ff}
-.tagline{font-size:13px;color:#9ba8c5}
-.hero{padding:85px 0 45px}
+.nav{
+  min-height:72px;display:flex;align-items:center;
+  justify-content:space-between;gap:15px;
+}
+.logo{font-weight:900;letter-spacing:2px;font-size:17px}
+.logo span{color:#9b7bff}
+.tagline{font-size:11px;color:var(--muted);margin-top:5px}
+.user-area{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.user-email{font-size:12px;color:var(--muted)}
+main{padding:35px 0 65px}
+.hero{padding:25px 0 35px}
 .eyebrow{
-  color:#a99cff;font-size:12px;
-  letter-spacing:3px;font-weight:bold;
-  text-transform:uppercase;
+  color:#a78bfa;font-size:11px;letter-spacing:3px;
+  font-weight:800;margin-bottom:13px
 }
-h1{
-  font-size:clamp(38px,7vw,68px);
-  line-height:1.12;margin:20px 0;
-  max-width:800px;
-}
+h1{font-size:clamp(29px,6vw,49px);line-height:1.13;margin:0 0 14px}
 h1 span{
-  background:linear-gradient(90deg,#a18aff,#57c5ff);
-  -webkit-background-clip:text;
-  color:transparent;
+  background:linear-gradient(90deg,#a78bfa,#60a5fa);
+  -webkit-background-clip:text;color:transparent
 }
-.description{
-  color:#9ba8c5;font-size:17px;
-  line-height:1.8;max-width:650px;
+.subtitle{color:var(--muted);line-height:1.8;max-width:600px}
+.panel{
+  background:linear-gradient(145deg,#141f35,#0f1829);
+  border:1px solid var(--border);
+  border-radius:18px;padding:22px;
+  box-shadow:0 15px 45px #0002;
 }
-.workspace{
-  margin-top:35px;padding:30px;
-  border:1px solid #283452;
-  border-radius:20px;
-  background:linear-gradient(140deg,#151e37,#101729);
+.auth-wrap{max-width:430px;margin:35px auto}
+h2{font-size:21px;margin:0 0 9px}
+h3{font-size:16px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.field{margin-top:16px}
+label{display:block;font-size:12px;color:#b8c4d9;margin-bottom:8px}
+input,textarea,select{
+  width:100%;padding:13px 14px;border-radius:10px;
+  border:1px solid var(--border);background:#0b1425;
+  color:var(--text);outline:none;
 }
-.workspace-header{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;
+input:focus,textarea:focus,select:focus{border-color:var(--purple)}
+textarea{min-height:115px;resize:vertical;line-height:1.7}
+.btn{
+  border:0;border-radius:10px;padding:12px 17px;
+  color:white;font-weight:750;
+  background:linear-gradient(110deg,var(--purple),var(--blue));
 }
-.workspace h2{font-size:20px}
-.status{
-  font-size:11px;color:#b8adff;
-  background:#9485ff20;
-  border:1px solid #9485ff55;
-  padding:7px 12px;border-radius:30px;
+.btn:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.secondary{background:#202e47;border:1px solid var(--border)}
+.btn.danger{background:#7f2935}
+.btn.small{padding:8px 12px;font-size:12px}
+.full{width:100%;margin-top:18px}
+.auth-switch{margin-top:18px;text-align:center;font-size:13px;color:var(--muted)}
+.link{color:#a78bfa;cursor:pointer;font-weight:700}
+.notice{font-size:12px;margin-top:13px;line-height:1.6}
+.error{color:var(--red)}
+.success{color:var(--green)}
+.section-head{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:15px;flex-wrap:wrap;margin:30px 0 18px
 }
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
+.category{
+  text-align:left;width:100%;padding:20px;
+  background:linear-gradient(145deg,#172542,#111a2d);
+  border:1px solid var(--border);border-radius:15px;
+  color:var(--text);transition:.2s;
+}
+.category:hover{border-color:#9273f5;transform:translateY(-2px)}
+.category .symbol{font-size:23px;margin-bottom:15px}
+.category p{font-size:12px;color:var(--muted);line-height:1.7}
+.lesson{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:19px;margin-bottom:13px;
+}
+.lesson p{white-space:pre-wrap;line-height:1.85;color:#c3cee0;font-size:14px}
+.asset{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px;margin-top:9px;
+  background:#0b1425;border:1px solid var(--border);border-radius:10px;
+}
+.asset a{color:#a78bfa;text-decoration:none;font-size:13px;font-weight:700}
+.asset small{color:var(--muted);font-size:11px}
+.admin-box{margin-top:30px;border-color:#7255c9}
+.admin-title{color:#b9a5ff}
 .empty{
-  margin-top:25px;padding:45px 15px;
-  text-align:center;border:1px dashed #394766;
-  border-radius:14px;color:#9ba8c5;
+  padding:35px 15px;text-align:center;
+  border:1px dashed var(--border);border-radius:15px;
+  color:var(--muted);font-size:13px
 }
-.empty strong{
-  display:block;color:#fff;
-  font-size:17px;margin-bottom:10px;
-}
+.back{margin-bottom:20px}
 footer{
-  margin-top:65px;padding:25px 0;
-  border-top:1px solid #ffffff18;
-  color:#7785a5;font-size:12px;
+  border-top:1px solid var(--border);padding:22px 0;
+  color:var(--muted);font-size:11px;text-align:center
 }
+#status{min-height:20px}
 @media(max-width:600px){
-  .container{padding:20px}
-  .hero{padding-top:60px}
-  .workspace{padding:20px}
-  .tagline{max-width:140px;text-align:right}
+  .nav{padding:12px 0;align-items:flex-start}
+  .user-area{justify-content:flex-end}
+  .user-email{display:none}
+  .panel{padding:17px}
+  main{padding-top:20px}
 }
 </style>
 </head>
-
 <body>
-<div class="container">
 
 <header>
-  <div class="logo">LABELING <span>HUB</span></div>
-  <div class="tagline">Your Work. Your Guidelines. One Place.</div>
+  <div class="container nav">
+    <div>
+      <div class="logo">LABELING <span>HUB</span></div>
+      <div class="tagline">Your Work. Your Guidelines. One Place.</div>
+    </div>
+    <div class="user-area">
+      <span class="user-email" id="userEmail"></span>
+      <button class="btn secondary small hidden" id="logoutBtn">Log out</button>
+    </div>
+  </div>
 </header>
 
-<main>
+<main class="container">
+
   <section class="hero">
     <div class="eyebrow">KNOWLEDGE WORKSPACE</div>
-
-    <h1>
-      Everything you need to do your work,
-      <span>in one place.</span>
-    </h1>
-
-    <p class="description">
-      A practical reference for work guidelines,
-      instructions and examples. Helping every
-      team member understand the process and
-      follow the same standards.
-    </p>
+    <h1>Everything you need to<br><span>do your work, in one place.</span></h1>
+    <p class="subtitle">A dedicated workspace for work guidelines, training materials, lessons and resources. Learn, explore and improve your workflow.</p>
   </section>
 
-  <section class="workspace">
-    <div class="workspace-header">
-      <h2>Workspace</h2>
-      <span class="status">CONTENT COMING SOON</span>
+  <section id="authSection" class="auth-wrap panel">
+    <div class="eyebrow">MEMBER ACCESS</div>
+    <h2 id="authTitle">Welcome back</h2>
+    <p class="muted" id="authDescription">Sign in to access your knowledge workspace.</p>
+
+    <form id="authForm">
+      <div class="field">
+        <label>Email address</label>
+        <input id="email" type="email" placeholder="name@example.com" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Your password" required minlength="6" autocomplete="current-password">
+      </div>
+      <button class="btn full" id="authSubmit" type="submit">Sign in</button>
+    </form>
+
+    <div class="auth-switch">
+      <span id="switchText">Don't have an account?</span>
+      <span class="link" id="switchAuth"> Create account</span>
+    </div>
+    <div id="authMessage" class="notice"></div>
+  </section>
+
+  <section id="workspace" class="hidden">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">YOUR WORKSPACE</div>
+        <h2 id="workspaceTitle">Explore your materials</h2>
+        <p class="muted">Choose a category to explore its lessons and resources.</p>
+      </div>
+      <span class="muted" id="roleLabel"></span>
     </div>
 
-    <div class="empty">
-      <strong>Your reference library is being prepared.</strong>
-      Training materials and work instructions
-      will appear here soon.
-    </div>
+    <div id="categoryView" class="grid"></div>
+
+    <section id="lessonView" class="hidden">
+      <button class="btn secondary small back" id="backBtn">← Back to categories</button>
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">LEARNING MATERIALS</div>
+          <h2 id="categoryTitle"></h2>
+          <p class="muted" id="categoryDescription"></p>
+        </div>
+      </div>
+      <div id="lessonsList"></div>
+    </section>
+
+    <section id="adminPanel" class="panel admin-box hidden">
+      <div class="eyebrow admin-title">CONTENT MANAGEMENT</div>
+      <h2>Workspace Management</h2>
+      <p class="muted">Create categories, add lessons and upload learning resources.</p>
+
+      <form id="categoryForm">
+        <h3 style="margin-top:22px">Create a category</h3>
+        <div class="field">
+          <label>Category title</label>
+          <input id="newCategoryTitle" required maxlength="100" placeholder="Example: Quality Guidelines">
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="newCategoryDescription" placeholder="Describe this category..."></textarea>
+        </div>
+        <button class="btn full" type="submit">+ Create category</button>
+      </form>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:25px 0">
+
+      <form id="lessonForm">
+        <h3>Create a lesson</h3>
+        <div class="field">
+          <label>Select category</label>
+          <select id="lessonCategory" required>
+            <option value="">Choose a category</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Lesson title</label>
+          <input id="newLessonTitle" required maxlength="150" placeholder="Lesson title">
+        </div>
+        <div class="field">
+          <label>Short summary</label>
+          <input id="newLessonSummary" placeholder="A short description">
+        </div>
+        <div class="field">
+          <label>Lesson content</label>
+          <textarea id="newLessonBody" placeholder="Write your lesson content here..."></textarea>
+        </div>
+        <div class="field">
+          <label>Attach images, videos, PDF or PowerPoint</label>
+          <input id="lessonFiles" type="file" multiple accept="image/*,video/mp4,video/webm,.pdf,.ppt,.pptx,.doc,.docx">
+          <p class="muted">Maximum file size: 100 MB per file.</p>
+        </div>
+        <button class="btn full" type="submit" id="lessonSubmit">+ Publish lesson</button>
+      </form>
+      <div id="adminMessage" class="notice"></div>
+    </section>
   </section>
+
+  <div id="status" class="notice"></div>
 </main>
 
 <footer>
-  Labeling Hub · Work Guidelines
+  Labeling Hub · Work Guidelines · Knowledge Workspace
 </footer>
 
-</div>
+<script>
+const SUPABASE_URL = "https://yjjkbedtaihxhkbgynin.supabase.co";
+const SUPABASE_KEY = "sb_publishable_OdYlC2XtgOaqVW1UuTVLAQ_veuoQhXr";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let categories = [];
+let signupMode = false;
+
+const $ = id => document.getElementById(id);
+
+function message(id, text, type="") {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "notice " + type;
+}
+
+function isManager() {
+  return currentProfile &&
+    ["admin","team_leader"].includes(currentProfile.role);
+}
+
+function showAuth() {
+  $("authSection").classList.remove("hidden");
+  $("workspace").classList.add("hidden");
+  $("logoutBtn").classList.add("hidden");
+  $("userEmail").textContent = "";
+}
+
+function showWorkspace() {
+  $("authSection").classList.add("hidden");
+  $("workspace").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("userEmail").textContent = currentUser.email;
+  $("roleLabel").textContent =
+    "Role: " + currentProfile.role.replace("_"," ");
+  $("adminPanel").classList.toggle("hidden", !isManager());
+  $("workspaceTitle").textContent =
+    isManager() ? "Manage your knowledge workspace" : "Explore your materials";
+}
+
+function setAuthMode() {
+  signupMode = !signupMode;
+  $("authTitle").textContent = signupMode ? "Create your account" : "Welcome back";
+  $("authDescription").textContent = signupMode
+    ? "Create an account to access your workspace."
+    : "Sign in to access your knowledge workspace.";
+  $("authSubmit").textContent = signupMode ? "Create account" : "Sign in";
+  $("switchText").textContent = signupMode
+    ? "Already have an account?" : "Don't have an account?";
+  $("switchAuth").textContent = signupMode ? " Sign in" : " Create account";
+  $("password").autocomplete = signupMode ? "new-password" : "current-password";
+  message("authMessage","");
+}
+
+$("switchAuth").addEventListener("click", setAuthMode);
+
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  $("authSubmit").disabled = true;
+  message("authMessage", signupMode ? "Creating account..." : "Signing in...");
+
+  try {
+    let result;
+    if (signupMode) {
+      result = await db.auth.signUp({email,password});
+      if (!result.error && !result.data.session) {
+        message("authMessage","Account created. Check your email to confirm your account, then sign in.","success");
+      }
+    } else {
+      result = await db.auth.signInWithPassword({email,password});
+    }
+    if (result.error) throw result.error;
+    if (!signupMode && result.data.session) await loadUser();
+  } catch(err) {
+    message("authMessage",err.message,"error");
+  } finally {
+    $("authSubmit").disabled = false;
+  }
+});
+
+async function loadUser() {
+  const {data:{user},error:userError} = await db.auth.getUser();
+  if (userError || !user) {
+    currentUser = null;
+    currentProfile = null;
+    showAuth();
+    return;
+  }
+  currentUser = user;
+
+  const {data:profile,error} = await db
+    .from("profiles")
+    .select("id,display_name,role")
+    .eq("id",user.id)
+    .single();
+
+  if (error || !profile) {
+    message("status","Your profile could not be loaded. Please contact the administrator.","error");
+    showAuth();
+    return;
+  }
+
+  currentProfile = profile;
+  showWorkspace();
+  await loadCategories();
+}
+
+async function loadCategories() {
+  $("categoryView").innerHTML = "";
+  $("categoryView").classList.remove("hidden");
+  $("lessonView").classList.add("hidden");
+
+  let query = db.from("material_categories")
+    .select("id,title,description,sort_order,is_published")
+    .order("sort_order",{ascending:true});
+
+  if (!isManager()) query = query.eq("is_published",true);
+
+  const {data,error} = await query;
+  if (error) {
+    message("status","Could not load categories: " + error.message,"error");
+    return;
+  }
+
+  categories = data || [];
+  const view = $("categoryView");
+
+  if (!categories.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No published categories yet. Check back soon.";
+    view.appendChild(empty);
+  }
+
+  categories.forEach(cat => {
+    const card = document.createElement("button");
+    card.className = "category";
+    const symbol = document.createElement("div");
+    symbol.className = "symbol";
+    symbol.textContent = "✦";
+    const title = document.createElement("h3");
+    title.textContent = cat.title;
+    const desc = document.createElement("p");
+    desc.textContent = cat.description || "Explore this learning category.";
+    const state = document.createElement("small");
+    state.className = "muted";
+    state.textContent = cat.is_published ? "Published" : "Draft";
+    card.append(symbol,title,desc,state);
+    card.addEventListener("click",()=>openCategory(cat));
+    view.appendChild(card);
+  });
+
+  $("lessonCategory").replaceChildren(new Option("Choose a category",""));
+  categories.forEach(cat => {
+    $("lessonCategory").add(new Option(cat.title,cat.id));
+  });
+}
+
+async function openCategory(cat) {
+  $("categoryView").classList.add("hidden");
+  $("lessonView").classList.remove("hidden");
+  $("categoryTitle").textContent = cat.title;
+  $("categoryDescription").textContent = cat.description || "";
+  const list = $("lessonsList");
+  list.replaceChildren();
+
+  let query = db.from("lessons")
+    .select("id,title,summary,body,sort_order,is_published")
+    .eq("category_id",cat.id)
+    .order("sort_order",{ascending:true});
+
+  if (!isManager()) query = query.eq("is_published",true);
+
+  const {data,error} = await query;
+  if (error) {
+    message("status","Could not load lessons: " + error.message,"error");
+    return;
+  }
+
+  if (!data || !data.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No lessons available in this category yet.";
+    list.appendChild(empty);
+    return;
+  }
+
+  for (const lesson of data) {
+    const card = document.createElement("article");
+    card.className = "lesson";
+
+    const title = document.createElement("h3");
+    title.textContent = lesson.title;
+    const summary = document.createElement("div");
+    summary.className = "muted";
+    summary.textContent = lesson.summary || "";
+    const body = document.createElement("p");
+    body.textContent = lesson.body || "";
+
+    card.append(title,summary,body);
+
+    const {data:assets,error:assetError} = await db
+      .from("lesson_assets")
+      .select("storage_path,display_name,mime_type,asset_type")
+      .eq("lesson_id",lesson.id)
+      .order("sort_order",{ascending:true});
+
+    if (!assetError && assets) {
+      for (const asset of assets) {
+        const {data:signed,error:signedError} = await db.storage
+          .from("labeling-materials")
+          .createSignedUrl(asset.storage_path,3600);
+
+        const row = document.createElement("div");
+        row.className = "asset";
+        const name = document.createElement("span");
+        name.textContent = asset.display_name;
+        const link = document.createElement("a");
+
+        if (!signedError && signed?.signedUrl) {
+          link.href = signed.signedUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Open ↗";
+        } else {
+          link.textContent = "Unavailable";
+          link.style.color = "#f87171";
+        }
+        row.append(name,link);
+        card.appendChild(row);
+      }
+    }
+    list.appendChild(card);
+  }
+}
+
+$("backBtn").addEventListener("click",loadCategories);
+
+$("categoryForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if (!isManager()) return;
+
+  const title = $("newCategoryTitle").value.trim();
+  const description = $("newCategoryDescription").value.trim();
+  if (!title) return;
+
+  message("adminMessage","Creating category...");
+  const {error} = await db.from("material_categories").insert({
+    title,description,
+    sort_order:categories.length,
+    is_published:true,
+    created_by:currentUser.id
+  });
+
+  if (error) {
+    message("adminMessage",error.message,"error");
+    return;
+  }
+
+  $("categoryForm").reset();
+  message("adminMessage","Category created successfully.","success");
+  await loadCategories();
+});
+
+function detectAssetType(file) {
+  const name = file.name.toLowerCase();
+  if (file.type.startsWith("image/")) return "image";
+  if (file.type.startsWith("video/")) return "video";
+  if (name.endsWith(".pdf")) return "pdf";
+  if (name.endsWith(".ppt") || name.endsWith(".pptx")) return "presentation";
+  return "file";
+}
+
+$("lessonForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if (!isManager()) return;
+
+  const categoryId = $("lessonCategory").value;
+  const title = $("newLessonTitle").value.trim();
+  const summary = $("newLessonSummary").value.trim();
+  const body = $("newLessonBody").value.trim();
+  const files = Array.from($("lessonFiles").files);
+
+  if (!categoryId || !title) {
+    message("adminMessage","Choose a category and enter a lesson title.","error");
+    return;
+  }
+
+  if (files.some(file=>file.size > 100*1024*1024)) {
+    message("adminMessage","One or more files exceed the 100 MB limit.","error");
+    return;
+  }
+
+  $("lessonSubmit").disabled = true;
+  message("adminMessage","Publishing lesson...");
+
+  try {
+    const {data:lesson,error} = await db.from("lessons").insert({
+      category_id:categoryId,
+      title,summary,body,
+      sort_order:0,
+      is_published:true,
+      created_by:currentUser.id
+    }).select("id").single();
+
+    if (error) throw error;
+
+    for (let i=0;i<files.length;i++) {
+      const file = files[i];
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+      const path = currentUser.id + "/" + lesson.id + "/" + Date.now() + "_" + safeName;
+
+      const {error:uploadError} = await db.storage
+        .from("labeling-materials")
+        .upload(path,file,{upsert:false});
+
+      if (uploadError) throw uploadError;
+
+      const {error:assetError} = await db.from("lesson_assets").insert({
+        lesson_id:lesson.id,
+        storage_path:path,
+        display_name:file.name,
+        mime_type:file.type || "application/octet-stream",
+        asset_type:detectAssetType(file),
+        sort_order:i
+      });
+
+      if (assetError) throw assetError;
+    }
+
+    $("lessonForm").reset();
+    message("adminMessage","Lesson published successfully.","success");
+    await loadCategories();
+  } catch(err) {
+    message("adminMessage","Error: " + err.message,"error");
+  } finally {
+    $("lessonSubmit").disabled = false;
+  }
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  showAuth();
+  message("status","You have been signed out.","success");
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+  if (event === "SIGNED_OUT") showAuth();
+});
+
+(async()=>{
+  showAuth();
+  const {data:{session}} = await db.auth.getSession();
+  if (session) await loadUser();
+})();
+</script>
 </body>
 </html>
