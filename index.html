@@ -7,71 +7,165 @@
 <meta name="theme-color" content="#090e1c">
 <title>Labeling Hub | Knowledge Workspace</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#090e1c;--panel:#111a2d;--panel2:#17233a;--border:#26344e;--text:#f1f5ff;--muted:#91a0ba;--purple:#8b5cf6;--blue:#3985ff;--green:#22c58b;--red:#f87171}
+:root{
+--bg:#090e1c;--panel:#111a2d;--panel2:#17233a;
+--border:#26344e;--text:#f1f5ff;--muted:#91a0ba;
+--purple:#8b5cf6;--blue:#3985ff;--green:#22c58b;--red:#f87171
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#182344 0%,var(--bg) 58%);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-button,input,textarea,select{font:inherit}button{cursor:pointer}
+body{
+margin:0;background:radial-gradient(ellipse at top,#182344 0%,var(--bg) 58%);
+color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+min-height:100vh
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
 .container{width:min(1100px,92%);margin:auto}
-header{border-bottom:1px solid var(--border);background:#090e1ced;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+header{
+border-bottom:1px solid var(--border);background:#090e1ced;
+position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)
+}
 .nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{font-weight:900;letter-spacing:2px;font-size:17px}.logo span{color:#9b7bff}
+.logo{font-weight:900;letter-spacing:2px;font-size:17px}
+.logo span{color:#9b7bff}
 .tagline{font-size:11px;color:var(--muted);margin-top:5px}
-main{padding:35px 0 65px}.hero{padding:20px 0 35px}
+main{padding:35px 0 65px}
+.hero{padding:20px 0 35px}
 .eyebrow{color:#a78bfa;font-size:11px;letter-spacing:3px;font-weight:800;margin-bottom:13px}
 h1{font-size:clamp(30px,6vw,50px);line-height:1.13;margin:0 0 14px}
 h1 span{background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;color:transparent}
-h2{font-size:22px;margin:0 0 9px}h3{font-size:17px;margin:0 0 10px}
-p{line-height:1.8}.muted{color:var(--muted);font-size:13px;line-height:1.7}
-.btn{border:0;border-radius:10px;padding:12px 17px;color:white;font-weight:750;background:linear-gradient(110deg,var(--purple),var(--blue))}
+h2{font-size:22px;margin:0 0 9px}
+h3{font-size:17px;margin:0 0 10px}
+p{line-height:1.8}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.btn{
+border:0;border-radius:10px;padding:12px 17px;color:white;font-weight:750;
+background:linear-gradient(110deg,var(--purple),var(--blue))
+}
 .btn.secondary{background:#202e47;border:1px solid var(--border)}
 .btn.danger{background:#7f2634;border:1px solid #a33b4b}
-.btn.small{padding:9px 12px;font-size:12px}.btn:disabled{opacity:.5;cursor:not-allowed}
-.panel{background:linear-gradient(145deg,#141f35,#0f1829);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 15px 45px #0002}
+.btn.small{padding:9px 12px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.panel{
+background:linear-gradient(145deg,#141f35,#0f1829);
+border:1px solid var(--border);border-radius:18px;padding:22px;
+box-shadow:0 15px 45px #0002
+}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:15px}
-.category{width:100%;text-align:left;padding:21px;background:linear-gradient(145deg,#172542,#111a2d);border:1px solid var(--border);border-radius:15px;color:var(--text);transition:.2s}
+.category{
+width:100%;text-align:left;padding:21px;
+background:linear-gradient(145deg,#172542,#111a2d);
+border:1px solid var(--border);border-radius:15px;color:var(--text);transition:.2s
+}
 .category:hover{border-color:#9273f5;transform:translateY(-2px)}
-.symbol{font-size:25px;margin-bottom:15px}.category p{font-size:12px;color:var(--muted);margin-bottom:0}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:28px 0 18px}
-.lesson-card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:19px;margin-bottom:13px}
+.symbol{font-size:25px;margin-bottom:15px}
+.category p{font-size:12px;color:var(--muted);margin-bottom:0}
+.section-head{
+display:flex;justify-content:space-between;align-items:center;
+gap:15px;flex-wrap:wrap;margin:28px 0 18px
+}
+.lesson-card{
+background:var(--panel);border:1px solid var(--border);
+border-radius:15px;padding:19px;margin-bottom:13px
+}
 .lesson-card p{color:#c3cee0;font-size:14px;white-space:pre-wrap}
-.empty{padding:35px 15px;text-align:center;border:1px dashed var(--border);border-radius:15px;color:var(--muted);font-size:13px}
-.hidden{display:none!important}.back{margin-bottom:20px}
-.slide{min-height:260px;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,5vw,48px);background:linear-gradient(145deg,#172542,#101a2d);border:1px solid #344465;border-radius:20px;margin:18px 0}
-.slide-number{font-size:11px;letter-spacing:2px;color:#a78bfa;font-weight:800;margin-bottom:18px}
-.slide-content{font-size:16px;line-height:2;color:#e2e9f7;white-space:pre-wrap;outline:none}
-.slide-content.editing{background:#0b1425;border:1px dashed #a78bfa;border-radius:10px;padding:15px;cursor:text}
-.slide-content[contenteditable="true"]{user-select:text}
-.edit-hint{color:#a78bfa;font-size:12px;margin-top:12px}
-.slide-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.edit-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
-.progress{height:5px;background:#25334b;border-radius:9px;overflow:hidden;margin-top:18px}
-.progress>div{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));transition:width .2s}
-.asset{padding:13px;margin-top:12px;background:#0b1425;border:1px solid var(--border);border-radius:10px}
-.asset-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.empty{
+padding:35px 15px;text-align:center;border:1px dashed var(--border);
+border-radius:15px;color:var(--muted);font-size:13px
+}
+.hidden{display:none!important}
+.back{margin-bottom:20px}
+.slide{
+position:relative;padding:clamp(22px,5vw,42px);
+background:linear-gradient(145deg,#172542,#101a2d);
+border:1px solid #344465;border-radius:20px;margin:20px 0;
+box-shadow:0 12px 35px #0002
+}
+.slide-number{
+font-size:11px;letter-spacing:2px;color:#a78bfa;
+font-weight:800;margin-bottom:18px
+}
+.slide-content{
+font-size:16px;line-height:2;color:#e2e9f7;
+white-space:pre-wrap;overflow-wrap:anywhere;min-height:80px
+}
+.slide-content[contenteditable="true"]{
+background:#0b1425;border:1px dashed #a78bfa;
+border-radius:10px;padding:15px;outline:none
+}
+.slide-content:focus{outline:none}
+.slide-actions{
+display:flex;gap:8px;flex-wrap:wrap;margin-top:17px;
+padding-top:15px;border-top:1px solid var(--border)
+}
+.slide-edit-hint{color:#a78bfa;font-size:12px;margin-top:10px}
+.progress{
+height:5px;background:#25334b;border-radius:9px;
+overflow:hidden;margin:18px 0 25px
+}
+.progress>div{
+height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));
+transition:width .2s
+}
+.asset{
+padding:15px;margin-top:13px;background:#0b1425;
+border:1px solid var(--border);border-radius:12px
+}
+.asset-head{
+display:flex;align-items:center;justify-content:space-between;
+gap:12px;flex-wrap:wrap
+}
 .asset a{color:#b9a5ff;text-decoration:none;font-size:13px;font-weight:700}
 .asset small{color:var(--muted);font-size:11px}
-.pdf-frame{width:100%;height: min(850px,80vh);min-height:500px;border:1px solid var(--border);border-radius:10px;margin-top:13px;background:white}
-input,textarea,select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--border);background:#0b1425;color:var(--text);outline:none}
+.pdf-frame{
+width:100%;height:min(850px,80vh);min-height:500px;
+border:1px solid var(--border);border-radius:10px;
+margin-top:13px;background:white
+}
+input,textarea,select{
+width:100%;padding:13px 14px;border-radius:10px;
+border:1px solid var(--border);background:#0b1425;color:var(--text);outline:none
+}
 input:focus,textarea:focus,select:focus{border-color:var(--purple)}
 textarea{min-height:130px;resize:vertical;line-height:1.8}
-.field{margin-top:15px}label{display:block;font-size:12px;color:#b8c4d9;margin-bottom:8px}
-.admin-box{margin-top:28px;border-color:#7255c9}.admin-title{color:#b9a5ff}
+.field{margin-top:15px}
+label{display:block;font-size:12px;color:#b8c4d9;margin-bottom:8px}
+.admin-box{margin-top:28px;border-color:#7255c9}
+.admin-title{color:#b9a5ff}
 .notice{font-size:12px;line-height:1.7;min-height:18px;margin-top:12px}
-.error{color:var(--red)}.success{color:var(--green)}
-footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font-size:11px;text-align:center}
+.error{color:var(--red)}
+.success{color:var(--green)}
+footer{
+border-top:1px solid var(--border);padding:22px 0;
+color:var(--muted);font-size:11px;text-align:center
+}
 .admin-footer{text-align:center;margin-top:30px}
 .admin-link{background:none;border:0;color:#71809b;font-size:11px;padding:10px}
 .admin-link:hover{color:#b9a5ff}
-.modal{position:fixed;inset:0;background:#030712dd;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}
-.modal-card{width:min(420px,100%);background:#111a2d;border:1px solid var(--border);border-radius:18px;padding:24px;box-shadow:0 20px 80px #0009}
+.modal{
+position:fixed;inset:0;background:#030712dd;z-index:20;
+display:flex;align-items:center;justify-content:center;padding:18px
+}
+.modal-card{
+width:min(420px,100%);background:#111a2d;border:1px solid var(--border);
+border-radius:18px;padding:24px;box-shadow:0 20px 80px #0009
+}
 .modal-top{display:flex;justify-content:space-between;align-items:center}
 .close{border:0;background:none;color:#aab7cc;font-size:24px}
-@media(max-width:600px){.nav{padding:12px 0}main{padding-top:22px}.panel{padding:17px}.slide{min-height:230px}.pdf-frame{height:70vh;min-height:450px}}
+.resource-title{margin-top:35px}
+@media(max-width:600px){
+.nav{padding:12px 0}
+main{padding-top:22px}
+.panel{padding:17px}
+.slide{padding:22px}
+.pdf-frame{height:70vh;min-height:450px}
+}
 </style>
 </head>
-<body>
 
+<body>
 <header>
  <div class="container nav">
   <div>
@@ -91,10 +185,15 @@ footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font
 
  <section id="homeView">
   <div class="section-head">
-   <div><div class="eyebrow">EXPLORE</div><h2>Learning Categories</h2>
-   <p class="muted">Choose a category to explore its lessons.</p></div>
+   <div>
+    <div class="eyebrow">EXPLORE</div>
+    <h2>Learning Categories</h2>
+    <p class="muted">Choose a category to explore its lessons.</p>
+   </div>
   </div>
-  <div id="categoryGrid" class="grid"><div class="empty">Loading materials...</div></div>
+  <div id="categoryGrid" class="grid">
+   <div class="empty">Loading materials...</div>
+  </div>
  </section>
 
  <section id="lessonView" class="hidden">
@@ -105,31 +204,41 @@ footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font
   <div id="lessonList"></div>
  </section>
 
-<section id="slideView" class="hidden">
+ <section id="slideView" class="hidden">
   <button class="btn secondary small back" id="backLessons">← Back to lessons</button>
-
   <div class="eyebrow">INTERACTIVE LESSON</div>
   <h2 id="slideTitle"></h2>
   <p class="muted" id="slideSummary"></p>
-
+  <div class="progress"><div id="slideProgress" style="width:0%"></div></div>
   <div id="slideDeck"></div>
 
-  <div style="margin-top:25px">
-    <h3>Lesson Resources</h3>
-    <div id="lessonAssets"></div>
+  <div class="resource-title">
+   <h3>Lesson Resources</h3>
+   <p class="muted">Original files, images, videos and reference documents.</p>
+   <div id="lessonAssets"></div>
   </div>
-</section>
+ </section>
+
  <section id="adminPanel" class="panel admin-box hidden">
   <div class="eyebrow admin-title">ADMIN WORKSPACE</div>
   <div class="section-head" style="margin-top:0">
-   <div><h2>Content Management</h2><p class="muted">Manage categories, lessons and learning resources.</p></div>
+   <div>
+    <h2>Content Management</h2>
+    <p class="muted">Manage categories, lessons and learning resources.</p>
+   </div>
    <button class="btn secondary small" id="logoutBtn">Log out</button>
   </div>
 
   <form id="categoryForm">
    <h3>Create a category</h3>
-   <div class="field"><label>Category title</label><input id="catTitle" required maxlength="100" placeholder="Example: Quality Guidelines"></div>
-   <div class="field"><label>Description</label><textarea id="catDescription" placeholder="Describe this category"></textarea></div>
+   <div class="field">
+    <label>Category title</label>
+    <input id="catTitle" required maxlength="100" placeholder="Example: Quality Guidelines">
+   </div>
+   <div class="field">
+    <label>Description</label>
+    <textarea id="catDescription" placeholder="Describe this category"></textarea>
+   </div>
    <button class="btn" style="margin-top:14px" type="submit">+ Create category</button>
   </form>
 
@@ -137,9 +246,20 @@ footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font
 
   <form id="lessonForm">
    <h3>Create a lesson</h3>
-   <div class="field"><label>Category</label><select id="lessonCategory" required><option value="">Choose a category</option></select></div>
-   <div class="field"><label>Lesson title</label><input id="newLessonTitle" required maxlength="150" placeholder="Lesson title"></div>
-   <div class="field"><label>Short summary</label><input id="newLessonSummary" placeholder="A short description"></div>
+   <div class="field">
+    <label>Category</label>
+    <select id="lessonCategory" required>
+     <option value="">Choose a category</option>
+    </select>
+   </div>
+   <div class="field">
+    <label>Lesson title</label>
+    <input id="newLessonTitle" required maxlength="150" placeholder="Lesson title">
+   </div>
+   <div class="field">
+    <label>Short summary</label>
+    <input id="newLessonSummary" placeholder="A short description">
+   </div>
    <div class="field">
     <label>Lesson slides content</label>
     <textarea id="newLessonBody" placeholder="Write slide 1 here...
@@ -149,7 +269,8 @@ Leave one blank line between slides.
 Write slide 2 here..."></textarea>
     <p class="muted">Separate each slide with a blank line.</p>
    </div>
-   <div class="field"><label>Images, videos, PDF or PowerPoint</label>
+   <div class="field">
+    <label>Images, videos, PDF or PowerPoint</label>
     <input id="lessonFiles" type="file" multiple accept="image/*,video/mp4,video/webm,.pdf,.ppt,.pptx,.doc,.docx">
     <p class="muted">Maximum file size: 100 MB per file.</p>
    </div>
@@ -158,7 +279,9 @@ Write slide 2 here..."></textarea>
   <div id="adminMessage" class="notice"></div>
  </section>
 
- <div class="admin-footer"><button class="admin-link" id="adminAccess">Admin Access</button></div>
+ <div class="admin-footer">
+  <button class="admin-link" id="adminAccess">Admin Access</button>
+ </div>
  <div id="pageMessage" class="notice"></div>
 </main>
 
@@ -167,13 +290,22 @@ Write slide 2 here..."></textarea>
 <div id="loginModal" class="modal hidden">
  <div class="modal-card">
   <div class="modal-top">
-   <div><div class="eyebrow">RESTRICTED AREA</div><h2>Admin Access</h2></div>
+   <div>
+    <div class="eyebrow">RESTRICTED AREA</div>
+    <h2>Admin Access</h2>
+   </div>
    <button class="close" id="closeModal" aria-label="Close">×</button>
   </div>
   <p class="muted">Sign in with your administrator account to manage learning materials.</p>
   <form id="loginForm">
-   <div class="field"><label>Email address</label><input id="adminEmail" type="email" required autocomplete="username" placeholder="Admin email"></div>
-   <div class="field"><label>Password</label><input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Password"></div>
+   <div class="field">
+    <label>Email address</label>
+    <input id="adminEmail" type="email" required autocomplete="username" placeholder="Admin email">
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Password">
+   </div>
    <button class="btn" style="width:100%;margin-top:18px" id="loginButton" type="submit">Sign in</button>
   </form>
   <div id="loginMessage" class="notice"></div>
@@ -185,22 +317,31 @@ const SUPABASE_URL="https://yjjkbedtaihxhkbgynin.supabase.co";
 const SUPABASE_KEY="sb_publishable_OdYlC2XtgOaqVW1UuTVLAQ_veuoQhXr";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser=null,currentProfile=null,categories=[];
-let activeCategory=null,activeLesson=null,slides=[],slideIndex=0;
-let editing=false,lastSavedBody=null,bodyBeforeEdit=null;
+let currentUser=null;
+let currentProfile=null;
+let categories=[];
+let activeCategory=null;
+let activeLesson=null;
+let slides=[];
+let lastSavedBody=null;
 
 const $=id=>document.getElementById(id);
 const manager=()=>!!currentProfile&&["admin","team_leader"].includes(currentProfile.role);
 
 function msg(id,text,type=""){
- const el=$(id);el.textContent=text;el.className="notice "+type;
+ const el=$(id);
+ el.textContent=text;
+ el.className="notice "+type;
 }
 function show(id){$(id).classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
+
 function setPage(view){
  ["homeView","lessonView","slideView"].forEach(hide);
- show(view);window.scrollTo({top:0,behavior:"smooth"});
+ show(view);
+ window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function splitSlides(body){
  return (body||"").trim().split(/\n\s*\n/g).map(s=>s.trim()).filter(Boolean);
 }
@@ -208,164 +349,323 @@ function splitSlides(body){
 async function loadCategories(){
  const {data,error}=await db.from("material_categories")
   .select("id,title,description,sort_order")
-  .eq("is_published",true).order("sort_order",{ascending:true});
- if(error){msg("pageMessage","Could not load materials: "+error.message,"error");return}
+  .eq("is_published",true)
+  .order("sort_order",{ascending:true});
+
+ if(error){
+  msg("pageMessage","Could not load materials: "+error.message,"error");
+  return;
+ }
+
  categories=data||[];
- const grid=$("categoryGrid");grid.replaceChildren();
+ const grid=$("categoryGrid");
+ grid.replaceChildren();
 
  if(!categories.length){
-  const empty=document.createElement("div");empty.className="empty";
-  empty.textContent="New learning materials will be available here soon.";grid.appendChild(empty);
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="New learning materials will be available here soon.";
+  grid.appendChild(empty);
  }
+
  categories.forEach(cat=>{
-  const card=document.createElement("button");card.className="category";
-  const icon=document.createElement("div");icon.className="symbol";icon.textContent="✦";
-  const title=document.createElement("h3");title.textContent=cat.title;
-  const desc=document.createElement("p");desc.textContent=cat.description||"Explore this learning category.";
-  card.append(icon,title,desc);card.addEventListener("click",()=>openCategory(cat));grid.appendChild(card);
+  const card=document.createElement("button");
+  card.className="category";
+
+  const icon=document.createElement("div");
+  icon.className="symbol";
+  icon.textContent="✦";
+
+  const title=document.createElement("h3");
+  title.textContent=cat.title;
+
+  const desc=document.createElement("p");
+  desc.textContent=cat.description||"Explore this learning category.";
+
+  card.append(icon,title,desc);
+  card.addEventListener("click",()=>openCategory(cat));
+  grid.appendChild(card);
  });
- const select=$("lessonCategory"),oldValue=select.value;
+
+ const select=$("lessonCategory");
+ const oldValue=select.value;
  select.replaceChildren(new Option("Choose a category",""));
+
  categories.forEach(cat=>select.add(new Option(cat.title,cat.id)));
  if(oldValue)select.value=oldValue;
 }
 
 async function openCategory(cat){
- activeCategory=cat;$("categoryTitle").textContent=cat.title;
+ activeCategory=cat;
+ $("categoryTitle").textContent=cat.title;
  $("categoryDescription").textContent=cat.description||"";
- const list=$("lessonList");list.replaceChildren();setPage("lessonView");
+
+ const list=$("lessonList");
+ list.replaceChildren();
+ setPage("lessonView");
+
  const {data,error}=await db.from("lessons")
   .select("id,title,summary,body,sort_order")
-  .eq("category_id",cat.id).eq("is_published",true)
+  .eq("category_id",cat.id)
+  .eq("is_published",true)
   .order("sort_order",{ascending:true});
- if(error){msg("pageMessage","Could not load lessons: "+error.message,"error");return}
- if(!data||!data.length){
-  const empty=document.createElement("div");empty.className="empty";
-  empty.textContent="No lessons available in this category yet.";list.appendChild(empty);return;
+
+ if(error){
+  msg("pageMessage","Could not load lessons: "+error.message,"error");
+  return;
  }
+
+ if(!data||!data.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="No lessons available in this category yet.";
+  list.appendChild(empty);
+  return;
+ }
+
  data.forEach(lesson=>{
-  const card=document.createElement("article");card.className="lesson-card";
-  const title=document.createElement("h3");title.textContent=lesson.title;
-  const summary=document.createElement("p");summary.className="muted";summary.textContent=lesson.summary||"";
-  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px";
-  const open=document.createElement("button");open.className="btn small";open.textContent="Start lesson →";
-  open.addEventListener("click",()=>openLesson(lesson));actions.appendChild(open);
+  const card=document.createElement("article");
+  card.className="lesson-card";
+
+  const title=document.createElement("h3");
+  title.textContent=lesson.title;
+
+  const summary=document.createElement("p");
+  summary.className="muted";
+  summary.textContent=lesson.summary||"";
+
+  const actions=document.createElement("div");
+  actions.style.cssText="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px";
+
+  const open=document.createElement("button");
+  open.className="btn small";
+  open.textContent="Start lesson →";
+  open.addEventListener("click",()=>openLesson(lesson));
+  actions.appendChild(open);
+
   if(manager()){
-   const del=document.createElement("button");del.className="btn danger small";del.textContent="Delete lesson";
-   del.addEventListener("click",()=>deleteLesson(lesson));actions.appendChild(del);
+   const del=document.createElement("button");
+   del.className="btn danger small";
+   del.textContent="Delete lesson";
+   del.addEventListener("click",()=>deleteLesson(lesson));
+   actions.appendChild(del);
   }
-  card.append(title,summary,actions);list.appendChild(card);
+
+  card.append(title,summary,actions);
+  list.appendChild(card);
  });
 }
 
 async function openLesson(lesson){
- activeLesson=lesson;slides=splitSlides(lesson.body);
+ activeLesson=lesson;
+ slides=splitSlides(lesson.body);
+
  if(!slides.length)slides=["This lesson has no content yet."];
- slideIndex=0;editing=false;lastSavedBody=null;
+
+ lastSavedBody=null;
  $("slideTitle").textContent=lesson.title;
  $("slideSummary").textContent=lesson.summary||"";
- $("editControls").classList.toggle("hidden",!manager());
- $("undoTextBtn").disabled=true;
- await loadAssets(lesson.id);renderSlide();setPage("slideView");
+
+ renderSlideDeck();
+ await loadAssets(lesson.id);
+ setPage("slideView");
 }
 
-function renderSlide(){
- const total=slides.length,content=$("slideContent");
- content.textContent=slides[slideIndex]||"";
- content.contentEditable="false";content.classList.remove("editing");
- editing=false;hide("editHint");show("editTextBtn");
- hide("saveTextBtn");hide("cancelTextBtn");
- $("slideNumber").textContent="SLIDE "+String(slideIndex+1).padStart(2,"0");
- $("slideCount").textContent=(slideIndex+1)+" / "+total;
- $("prevSlide").disabled=slideIndex===0;
- $("nextSlide").textContent=slideIndex===total-1?"Finish":"Next →";
- $("slideProgress").style.width=((slideIndex+1)/total*100)+"%";
- $("editControls").classList.toggle("hidden",!manager());
- $("undoTextBtn").disabled=!manager()||!lastSavedBody;
-}
+function renderSlideDeck(){
+ const deck=$("slideDeck");
+ deck.replaceChildren();
 
-function startEditing(){
- if(!manager()||!activeLesson)return;
- bodyBeforeEdit=slides.join("\n\n");
- const content=$("slideContent");
- content.contentEditable="true";content.classList.add("editing");
- content.focus();editing=true;
- hide("editTextBtn");show("saveTextBtn");show("cancelTextBtn");show("editHint");
-}
-function cancelEditing(){
- if(!editing)return;
- $("slideContent").textContent=slides[slideIndex]||"";
- $("slideContent").contentEditable="false";
- $("slideContent").classList.remove("editing");
- editing=false;hide("editHint");show("editTextBtn");
- hide("saveTextBtn");hide("cancelTextBtn");
-}
-async function saveSlide(){
- if(!manager()||!editing||!activeLesson)return;
- const newText=$("slideContent").innerText.replace(/\r/g,"").trim();
- if(!newText){msg("pageMessage","Slide content cannot be empty.","error");return}
- const oldBody=slides.join("\n\n");
- const updated=[...slides];updated[slideIndex]=newText;
- const newBody=updated.join("\n\n");
- $("saveTextBtn").disabled=true;
- msg("pageMessage","Saving your changes...");
- const {error}=await db.from("lessons").update({body:newBody})
-  .eq("id",activeLesson.id);
- $("saveTextBtn").disabled=false;
- if(error){msg("pageMessage","Could not save: "+error.message,"error");return}
- lastSavedBody=oldBody;slides=updated;activeLesson.body=newBody;
- editing=false;renderSlide();
- msg("pageMessage","Changes saved successfully.","success");
-}
-async function undoLastSave(){
- if(!manager()||!activeLesson||!lastSavedBody)return;
- if(!confirm("Undo the last saved change?"))return;
- const restore=lastSavedBody;
- const {error}=await db.from("lessons").update({body:restore}).eq("id",activeLesson.id);
- if(error){msg("pageMessage","Undo failed: "+error.message,"error");return}
- slides=splitSlides(restore);if(!slides.length)slides=["This lesson has no content yet."];
- activeLesson.body=restore;lastSavedBody=null;
- slideIndex=Math.min(slideIndex,slides.length-1);
- renderSlide();msg("pageMessage","Last change has been undone.","success");
+ const total=slides.length;
+ $("slideProgress").style.width="100%";
+
+ slides.forEach((slideText,index)=>{
+  const card=document.createElement("article");
+  card.className="slide";
+  card.id="slide-"+index;
+
+  const number=document.createElement("div");
+  number.className="slide-number";
+  number.textContent="SLIDE "+String(index+1).padStart(2,"0")+" / "+total;
+
+  const content=document.createElement("div");
+  content.className="slide-content";
+  content.textContent=slideText;
+  content.dataset.index=index;
+
+  card.append(number,content);
+
+  if(manager()){
+   const hint=document.createElement("div");
+   hint.className="slide-edit-hint";
+   hint.textContent="Manager: click the text to edit this slide.";
+
+   const controls=document.createElement("div");
+   controls.className="slide-actions";
+
+   const edit=document.createElement("button");
+   edit.className="btn secondary small";
+   edit.textContent="Edit slide";
+
+   const save=document.createElement("button");
+   save.className="btn small hidden";
+   save.textContent="Save changes";
+
+   const cancel=document.createElement("button");
+   cancel.className="btn secondary small hidden";
+   cancel.textContent="Cancel";
+
+   edit.addEventListener("click",()=>{
+    content.contentEditable="true";
+    content.focus();
+    content.classList.add("editing");
+    edit.classList.add("hidden");
+    save.classList.remove("hidden");
+    cancel.classList.remove("hidden");
+    hint.textContent="Editing mode: change the text, then press Save changes.";
+   });
+
+   content.addEventListener("click",()=>{
+    if(content.contentEditable!=="true")edit.click();
+   });
+
+   cancel.addEventListener("click",()=>{
+    content.textContent=slides[index];
+    content.contentEditable="false";
+    content.classList.remove("editing");
+    edit.classList.remove("hidden");
+    save.classList.add("hidden");
+    cancel.classList.add("hidden");
+    hint.textContent="Manager: click the text to edit this slide.";
+   });
+
+   save.addEventListener("click",async()=>{
+    const newText=content.innerText.replace(/\r/g,"").trim();
+
+    if(!newText){
+     msg("pageMessage","Slide content cannot be empty.","error");
+     return;
+    }
+
+    const updated=[...slides];
+    updated[index]=newText;
+    const newBody=updated.join("\n\n");
+
+    save.disabled=true;
+    msg("pageMessage","Saving slide changes...");
+
+    const {error}=await db.from("lessons")
+     .update({body:newBody})
+     .eq("id",activeLesson.id);
+
+    save.disabled=false;
+
+    if(error){
+     msg("pageMessage","Could not save: "+error.message,"error");
+     return;
+    }
+
+    lastSavedBody=slides.join("\n\n");
+    slides=updated;
+    activeLesson.body=newBody;
+
+    content.textContent=newText;
+    content.contentEditable="false";
+    content.classList.remove("editing");
+
+    edit.classList.remove("hidden");
+    save.classList.add("hidden");
+    cancel.classList.add("hidden");
+
+    hint.textContent="Changes saved successfully.";
+    msg("pageMessage","Slide "+(index+1)+" saved successfully.","success");
+   });
+
+   controls.append(edit,save,cancel);
+   card.append(hint,controls);
+  }
+
+  deck.appendChild(card);
+ });
 }
 
 async function loadAssets(lessonId){
- const box=$("lessonAssets");box.replaceChildren();
+ const box=$("lessonAssets");
+ box.replaceChildren();
+
  const {data,error}=await db.from("lesson_assets")
   .select("id,storage_path,display_name,asset_type,mime_type")
-  .eq("lesson_id",lessonId).order("sort_order",{ascending:true});
+  .eq("lesson_id",lessonId)
+  .order("sort_order",{ascending:true});
+
  if(error||!data||!data.length){
-  const empty=document.createElement("p");empty.className="muted";
-  empty.textContent="No additional resources for this lesson.";box.appendChild(empty);return;
+  const empty=document.createElement("p");
+  empty.className="muted";
+  empty.textContent="No additional resources for this lesson.";
+  box.appendChild(empty);
+  return;
  }
+
  for(const asset of data){
-  const row=document.createElement("div");row.className="asset";
-  const head=document.createElement("div");head.className="asset-head";
-  const name=document.createElement("span");name.textContent=asset.display_name;
-  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:12px;align-items:center;flex-wrap:wrap";
-  const link=document.createElement("a");link.textContent="Open ↗";link.target="_blank";link.rel="noopener noreferrer";
-  const {data:signed,error:signedError}=await db.storage.from("labeling-materials").createSignedUrl(asset.storage_path,3600);
-  if(!signedError&&signed?.signedUrl)link.href=signed.signedUrl;
-  else{link.textContent="Unavailable";link.removeAttribute("href")}
+  const row=document.createElement("div");
+  row.className="asset";
+
+  const head=document.createElement("div");
+  head.className="asset-head";
+
+  const name=document.createElement("span");
+  name.textContent=asset.display_name;
+
+  const actions=document.createElement("div");
+  actions.style.cssText="display:flex;gap:12px;align-items:center;flex-wrap:wrap";
+
+  const {data:signed,error:signedError}=await db.storage
+   .from("labeling-materials")
+   .createSignedUrl(asset.storage_path,3600);
+
+  const url=!signedError&&signed?.signedUrl?signed.signedUrl:null;
+
+  const link=document.createElement("a");
+  link.textContent=url?"Open ↗":"Unavailable";
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+
+  if(url)link.href=url;
   actions.appendChild(link);
+
   if(manager()){
-   const del=document.createElement("button");del.className="btn danger small";del.textContent="Delete file";
-   del.addEventListener("click",()=>deleteAsset(asset));actions.appendChild(del);
+   const del=document.createElement("button");
+   del.className="btn danger small";
+   del.textContent="Delete file";
+   del.addEventListener("click",()=>deleteAsset(asset));
+   actions.appendChild(del);
   }
-  head.append(name,actions);row.appendChild(head);
-  if(asset.asset_type==="pdf"&&signed?.signedUrl){
-   const frame=document.createElement("iframe");frame.className="pdf-frame";
-   frame.src=signed.signedUrl+"#toolbar=1&navpanes=0&scrollbar=1";
-   frame.title=asset.display_name;frame.loading="lazy";
+
+  head.append(name,actions);
+  row.appendChild(head);
+
+  if(asset.asset_type==="pdf"&&url){
+   const frame=document.createElement("iframe");
+   frame.className="pdf-frame";
+   frame.src=url+"#toolbar=1&navpanes=0&scrollbar=1";
+   frame.title=asset.display_name;
+   frame.loading="lazy";
    row.appendChild(frame);
-  }else if(asset.asset_type==="image"&&signed?.signedUrl){
-   const img=document.createElement("img");img.src=signed.signedUrl;
-   img.alt=asset.display_name;img.style.cssText="display:block;max-width:100%;max-height:650px;margin:14px auto;border-radius:10px";
+
+  }else if(asset.asset_type==="image"&&url){
+   const img=document.createElement("img");
+   img.src=url;
+   img.alt=asset.display_name;
+   img.style.cssText="display:block;max-width:100%;max-height:650px;margin:14px auto;border-radius:10px";
    row.appendChild(img);
-  }else if(asset.asset_type==="video"&&signed?.signedUrl){
-   const video=document.createElement("video");video.src=signed.signedUrl;video.controls=true;
-   video.style.cssText="width:100%;max-height:600px;margin-top:14px";row.appendChild(video);
+
+  }else if(asset.asset_type==="video"&&url){
+   const video=document.createElement("video");
+   video.src=url;
+   video.controls=true;
+   video.style.cssText="width:100%;max-height:600px;margin-top:14px";
+   row.appendChild(video);
   }
+
   box.appendChild(row);
  }
 }
@@ -373,11 +673,26 @@ async function loadAssets(lessonId){
 async function deleteAsset(asset){
  if(!manager())return;
  if(!confirm("Delete this file permanently?"))return;
+
  msg("pageMessage","Deleting file...");
- const {error:storageError}=await db.storage.from("labeling-materials").remove([asset.storage_path]);
- if(storageError){msg("pageMessage","Storage deletion failed: "+storageError.message,"error");return}
- const {error}=await db.from("lesson_assets").delete().eq("id",asset.id);
- if(error){msg("pageMessage","File removed from storage, but its record could not be deleted: "+error.message,"error");return}
+
+ const {error:storageError}=await db.storage
+  .from("labeling-materials")
+  .remove([asset.storage_path]);
+
+ if(storageError){
+  msg("pageMessage","Storage deletion failed: "+storageError.message,"error");
+  return;
+ }
+
+ const {error}=await db.from("lesson_assets")
+  .delete().eq("id",asset.id);
+
+ if(error){
+  msg("pageMessage","File removed from storage, but its record could not be deleted: "+error.message,"error");
+  return;
+ }
+
  await loadAssets(activeLesson.id);
  msg("pageMessage","File deleted successfully.","success");
 }
@@ -385,145 +700,262 @@ async function deleteAsset(asset){
 async function deleteLesson(lesson){
  if(!manager())return;
  if(!confirm("Delete this lesson and all its attached files permanently?"))return;
+
  msg("pageMessage","Deleting lesson and its files...");
+
  const {data:assets,error:readError}=await db.from("lesson_assets")
-  .select("id,storage_path").eq("lesson_id",lesson.id);
- if(readError){msg("pageMessage",readError.message,"error");return}
- const paths=(assets||[]).map(a=>a.storage_path);
- if(paths.length){
-  const {error:storageError}=await db.storage.from("labeling-materials").remove(paths);
-  if(storageError){msg("pageMessage","Could not delete attached files: "+storageError.message,"error");return}
-  const {error:assetError}=await db.from("lesson_assets").delete().eq("lesson_id",lesson.id);
-  if(assetError){msg("pageMessage","Files removed, but asset records remain: "+assetError.message,"error");return}
+  .select("id,storage_path")
+  .eq("lesson_id",lesson.id);
+
+ if(readError){
+  msg("pageMessage",readError.message,"error");
+  return;
  }
+
+ const paths=(assets||[]).map(a=>a.storage_path);
+
+ if(paths.length){
+  const {error:storageError}=await db.storage
+   .from("labeling-materials").remove(paths);
+
+  if(storageError){
+   msg("pageMessage","Could not delete attached files: "+storageError.message,"error");
+   return;
+  }
+
+  const {error:assetError}=await db.from("lesson_assets")
+   .delete().eq("lesson_id",lesson.id);
+
+  if(assetError){
+   msg("pageMessage","Files removed, but asset records remain: "+assetError.message,"error");
+   return;
+  }
+ }
+
  const {error}=await db.from("lessons").delete().eq("id",lesson.id);
- if(error){msg("pageMessage","Could not delete lesson: "+error.message,"error");return}
+
+ if(error){
+  msg("pageMessage","Could not delete lesson: "+error.message,"error");
+  return;
+ }
+
  msg("pageMessage","Lesson deleted successfully.","success");
+
  if(activeCategory)await openCategory(activeCategory);
 }
 
-$("editTextBtn").addEventListener("click",startEditing);
-$("saveTextBtn").addEventListener("click",saveSlide);
-$("cancelTextBtn").addEventListener("click",cancelEditing);
-$("undoTextBtn").addEventListener("click",undoLastSave);
-
-$("nextSlide").addEventListener("click",()=>{
- if(editing){msg("pageMessage","Save or cancel your edit first.","error");return}
- if(slideIndex<slides.length-1){slideIndex++;renderSlide()}
- else setPage("lessonView");
-});
-$("prevSlide").addEventListener("click",()=>{
- if(editing){msg("pageMessage","Save or cancel your edit first.","error");return}
- if(slideIndex>0){slideIndex--;renderSlide()}
-});
 $("backBtn").addEventListener("click",()=>setPage("homeView"));
+
 $("backLessons").addEventListener("click",()=>{
- if(editing&&!confirm("Discard the unsaved edit?"))return;
- cancelEditing();setPage("lessonView");
+ setPage("lessonView");
 });
 
 $("adminAccess").addEventListener("click",()=>{
- if(manager())$("adminPanel").scrollIntoView({behavior:"smooth"});
- else{show("loginModal");msg("loginMessage","")}
+ if(manager()){
+  $("adminPanel").scrollIntoView({behavior:"smooth"});
+ }else{
+  show("loginModal");
+  msg("loginMessage","");
+ }
 });
+
 $("closeModal").addEventListener("click",()=>hide("loginModal"));
-$("loginModal").addEventListener("click",e=>{if(e.target===$("loginModal"))hide("loginModal")});
+
+$("loginModal").addEventListener("click",e=>{
+ if(e.target===$("loginModal"))hide("loginModal");
+});
 
 async function loadAdminProfile(){
  const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){currentUser=null;currentProfile=null;return false}
- const {data:profile,error}=await db.from("profiles")
-  .select("id,display_name,role").eq("id",user.id).single();
- if(error||!profile||!["admin","team_leader"].includes(profile.role)){
-  await db.auth.signOut();currentUser=null;currentProfile=null;
-  msg("loginMessage","This account does not have management permissions.","error");return false;
+
+ if(userError||!user){
+  currentUser=null;
+  currentProfile=null;
+  return false;
  }
- currentUser=user;currentProfile=profile;
+
+ const {data:profile,error}=await db.from("profiles")
+  .select("id,display_name,role")
+  .eq("id",user.id)
+  .single();
+
+ if(error||!profile||!["admin","team_leader"].includes(profile.role)){
+  await db.auth.signOut();
+  currentUser=null;
+  currentProfile=null;
+  msg("loginMessage","This account does not have management permissions.","error");
+  return false;
+ }
+
+ currentUser=user;
+ currentProfile=profile;
+
  $("adminStatus").textContent="Management access active";
- show("adminPanel");hide("loginModal");
- await loadCategories();return true;
+ show("adminPanel");
+ hide("loginModal");
+
+ await loadCategories();
+ return true;
 }
 
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();$("loginButton").disabled=true;msg("loginMessage","Signing in...");
+ e.preventDefault();
+
+ $("loginButton").disabled=true;
+ msg("loginMessage","Signing in...");
+
  try{
   const {error}=await db.auth.signInWithPassword({
-   email:$("adminEmail").value.trim(),password:$("adminPassword").value
+   email:$("adminEmail").value.trim(),
+   password:$("adminPassword").value
   });
+
   if(error)throw error;
+
   const ok=await loadAdminProfile();
-  if(ok){msg("adminMessage","Welcome to your management workspace.","success");$("adminPanel").scrollIntoView({behavior:"smooth"})}
- }catch(err){msg("loginMessage",err.message,"error")}
- finally{$("loginButton").disabled=false}
+
+  if(ok){
+   msg("adminMessage","Welcome to your management workspace.","success");
+   $("adminPanel").scrollIntoView({behavior:"smooth"});
+  }
+ }catch(err){
+  msg("loginMessage",err.message,"error");
+ }finally{
+  $("loginButton").disabled=false;
+ }
 });
 
 $("logoutBtn").addEventListener("click",async()=>{
- await db.auth.signOut();currentUser=null;currentProfile=null;
- hide("adminPanel");$("adminStatus").textContent="";
+ await db.auth.signOut();
+
+ currentUser=null;
+ currentProfile=null;
+
+ hide("adminPanel");
+ $("adminStatus").textContent="";
+
  msg("pageMessage","You have been signed out of Admin Access.","success");
- if(activeLesson){hide("editControls");renderSlide()}
+
+ if(activeLesson)renderSlideDeck();
 });
 
 $("categoryForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!manager())return;
- const title=$("catTitle").value.trim(),description=$("catDescription").value.trim();
+ e.preventDefault();
+ if(!manager())return;
+
+ const title=$("catTitle").value.trim();
+ const description=$("catDescription").value.trim();
+
  msg("adminMessage","Creating category...");
+
  const {error}=await db.from("material_categories").insert({
-  title,description,sort_order:categories.length,is_published:true,created_by:currentUser.id
+  title,
+  description,
+  sort_order:categories.length,
+  is_published:true,
+  created_by:currentUser.id
  });
- if(error){msg("adminMessage",error.message,"error");return}
- $("categoryForm").reset();msg("adminMessage","Category created successfully.","success");
+
+ if(error){
+  msg("adminMessage",error.message,"error");
+  return;
+ }
+
+ $("categoryForm").reset();
+ msg("adminMessage","Category created successfully.","success");
  await loadCategories();
 });
 
 function assetType(file){
  const name=file.name.toLowerCase();
+
  if(file.type.startsWith("image/"))return "image";
  if(file.type.startsWith("video/"))return "video";
  if(name.endsWith(".pdf"))return "pdf";
  if(name.endsWith(".ppt")||name.endsWith(".pptx"))return "presentation";
+
  return "file";
 }
 
 $("lessonForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!manager())return;
+ e.preventDefault();
+ if(!manager())return;
+
  const categoryId=$("lessonCategory").value;
  const title=$("newLessonTitle").value.trim();
  const summary=$("newLessonSummary").value.trim();
  const body=$("newLessonBody").value.trim();
  const files=Array.from($("lessonFiles").files);
- if(!categoryId||!title){msg("adminMessage","Choose a category and enter a lesson title.","error");return}
- if(files.some(f=>f.size>100*1024*1024)){msg("adminMessage","A file exceeds the 100 MB limit.","error");return}
- $("publishLesson").disabled=true;msg("adminMessage","Publishing lesson...");
- let lessonId=null,uploadedPaths=[];
+
+ if(!categoryId||!title){
+  msg("adminMessage","Choose a category and enter a lesson title.","error");
+  return;
+ }
+
+ if(files.some(f=>f.size>100*1024*1024)){
+  msg("adminMessage","A file exceeds the 100 MB limit.","error");
+  return;
+ }
+
+ $("publishLesson").disabled=true;
+ msg("adminMessage","Publishing lesson...");
+
+ let lessonId=null;
+
  try{
   const {data:lesson,error}=await db.from("lessons").insert({
-   category_id:categoryId,title,summary,body,sort_order:0,is_published:true,created_by:currentUser.id
+   category_id:categoryId,
+   title,
+   summary,
+   body,
+   sort_order:0,
+   is_published:true,
+   created_by:currentUser.id
   }).select("id").single();
-  if(error)throw error;lessonId=lesson.id;
+
+  if(error)throw error;
+  lessonId=lesson.id;
+
   for(let i=0;i<files.length;i++){
-   const file=files[i],safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const file=files[i];
+   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
    const path=currentUser.id+"/"+lessonId+"/"+Date.now()+"_"+i+"_"+safe;
-   const {error:uploadError}=await db.storage.from("labeling-materials").upload(path,file);
+
+   const {error:uploadError}=await db.storage
+    .from("labeling-materials")
+    .upload(path,file);
+
    if(uploadError)throw uploadError;
-   uploadedPaths.push(path);
+
    const {error:assetError}=await db.from("lesson_assets").insert({
-    lesson_id:lessonId,storage_path:path,display_name:file.name,
-    mime_type:file.type||"application/octet-stream",asset_type:assetType(file),sort_order:i
+    lesson_id:lessonId,
+    storage_path:path,
+    display_name:file.name,
+    mime_type:file.type||"application/octet-stream",
+    asset_type:assetType(file),
+    sort_order:i
    });
+
    if(assetError)throw assetError;
   }
-  $("lessonForm").reset();msg("adminMessage","Lesson published successfully.","success");
+
+  $("lessonForm").reset();
+  msg("adminMessage","Lesson published successfully.","success");
   await loadCategories();
+
  }catch(err){
   msg("adminMessage","Error: "+err.message+(lessonId?" The lesson may have been created; check before retrying.":""),"error");
- }finally{$("publishLesson").disabled=false}
+ }finally{
+  $("publishLesson").disabled=false;
+ }
 });
 
 (async()=>{
  setPage("homeView");
  await loadCategories();
+
  const {data:{session}}=await db.auth.getSession();
+
  if(session)await loadAdminProfile();
 })();
 </script>
