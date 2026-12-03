@@ -1,12 +1,14 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090e1c">
 <title>Labeling Hub | Knowledge Workspace</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <style>
 :root{
@@ -17,31 +19,47 @@
 *{box-sizing:border-box}
 body{
 margin:0;background:radial-gradient(ellipse at top,#182344 0%,var(--bg) 58%);
-color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+color:var(--text);
+font-family:Tahoma,Arial,sans-serif;
 min-height:100vh
 }
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .container{width:min(1100px,92%);margin:auto}
 header{
-border-bottom:1px solid var(--border);background:#090e1ced;
-position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)
+border-bottom:1px solid var(--border);
+background:#090e1ced;
+position:sticky;top:0;z-index:5;
+backdrop-filter:blur(14px)
 }
-.nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{font-weight:900;letter-spacing:2px;font-size:17px}
+.nav{
+min-height:72px;display:flex;align-items:center;
+justify-content:space-between;gap:12px
+}
+.logo{
+font-weight:900;letter-spacing:2px;
+font-size:17px;direction:ltr;text-align:right
+}
 .logo span{color:#9b7bff}
 .tagline{font-size:11px;color:var(--muted);margin-top:5px}
 main{padding:35px 0 65px}
 .hero{padding:20px 0 35px}
-.eyebrow{color:#a78bfa;font-size:11px;letter-spacing:3px;font-weight:800;margin-bottom:13px}
-h1{font-size:clamp(30px,6vw,50px);line-height:1.13;margin:0 0 14px}
-h1 span{background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;color:transparent}
+.eyebrow{
+color:#a78bfa;font-size:11px;letter-spacing:2px;
+font-weight:800;margin-bottom:13px
+}
+h1{font-size:clamp(30px,6vw,50px);line-height:1.4;margin:0 0 14px}
+h1 span{
+background:linear-gradient(90deg,#a78bfa,#60a5fa);
+-webkit-background-clip:text;color:transparent
+}
 h2{font-size:22px;margin:0 0 9px}
 h3{font-size:17px;margin:0 0 10px}
 p{line-height:1.8}
-.muted{color:var(--muted);font-size:13px;line-height:1.7}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
 .btn{
-border:0;border-radius:10px;padding:12px 17px;color:white;font-weight:750;
+border:0;border-radius:10px;padding:12px 17px;
+color:white;font-weight:750;
 background:linear-gradient(110deg,var(--purple),var(--blue))
 }
 .btn.secondary{background:#202e47;border:1px solid var(--border)}
@@ -50,14 +68,18 @@ background:linear-gradient(110deg,var(--purple),var(--blue))
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .panel{
 background:linear-gradient(145deg,#141f35,#0f1829);
-border:1px solid var(--border);border-radius:18px;padding:22px;
-box-shadow:0 15px 45px #0002
+border:1px solid var(--border);border-radius:18px;
+padding:22px;box-shadow:0 15px 45px #0002
 }
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:15px}
+.grid{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));
+gap:15px
+}
 .category{
-width:100%;text-align:left;padding:21px;
+width:100%;text-align:right;padding:21px;
 background:linear-gradient(145deg,#172542,#111a2d);
-border:1px solid var(--border);border-radius:15px;color:var(--text);transition:.2s
+border:1px solid var(--border);border-radius:15px;
+color:var(--text);transition:.2s
 }
 .category:hover{border-color:#9273f5;transform:translateY(-2px)}
 .symbol{font-size:25px;margin-bottom:15px}
@@ -72,24 +94,42 @@ border-radius:15px;padding:19px;margin-bottom:13px
 }
 .lesson-card p{color:#c3cee0;font-size:14px;white-space:pre-wrap}
 .empty{
-padding:35px 15px;text-align:center;border:1px dashed var(--border);
-border-radius:15px;color:var(--muted);font-size:13px
+padding:35px 15px;text-align:center;
+border:1px dashed var(--border);border-radius:15px;
+color:var(--muted);font-size:13px
 }
 .hidden{display:none!important}
 .back{margin-bottom:20px}
 .slide{
-position:relative;padding:clamp(22px,5vw,42px);
+position:relative;padding:clamp(18px,4vw,35px);
 background:linear-gradient(145deg,#172542,#101a2d);
-border:1px solid #344465;border-radius:20px;margin:20px 0;
-box-shadow:0 12px 35px #0002
+border:1px solid #344465;border-radius:20px;
+margin:22px 0;box-shadow:0 12px 35px #0002
 }
 .slide-number{
 font-size:11px;letter-spacing:2px;color:#a78bfa;
-font-weight:800;margin-bottom:18px
+font-weight:800;margin-bottom:18px;direction:ltr;text-align:right
+}
+.slide-visual{
+background:#fff;border-radius:12px;
+padding:9px;margin:0 0 24px;overflow:hidden;
+box-shadow:0 8px 24px #0003
+}
+.slide-visual canvas{
+display:block;width:100%;height:auto;margin:0 auto
+}
+.slide-visual-label{
+color:#64748b;font-size:11px;
+text-align:center;padding:7px 0 2px
+}
+.slide-loading{
+color:#64748b;text-align:center;
+padding:35px 10px;font-size:13px
 }
 .slide-content{
-font-size:16px;line-height:2;color:#e2e9f7;
-white-space:pre-wrap;overflow-wrap:anywhere;min-height:80px
+font-size:16px;line-height:2.1;color:#e2e9f7;
+white-space:pre-wrap;overflow-wrap:anywhere;
+min-height:60px;text-align:right
 }
 .slide-content[contenteditable="true"]{
 background:#0b1425;border:1px dashed #a78bfa;
@@ -119,14 +159,10 @@ gap:12px;flex-wrap:wrap
 }
 .asset a{color:#b9a5ff;text-decoration:none;font-size:13px;font-weight:700}
 .asset small{color:var(--muted);font-size:11px}
-.pdf-frame{
-width:100%;height:min(850px,80vh);min-height:500px;
-border:1px solid var(--border);border-radius:10px;
-margin-top:13px;background:white
-}
 input,textarea,select{
 width:100%;padding:13px 14px;border-radius:10px;
-border:1px solid var(--border);background:#0b1425;color:var(--text);outline:none
+border:1px solid var(--border);background:#0b1425;
+color:var(--text);outline:none
 }
 input:focus,textarea:focus,select:focus{border-color:var(--purple)}
 textarea{min-height:130px;resize:vertical;line-height:1.8}
@@ -134,7 +170,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.8}
 label{display:block;font-size:12px;color:#b8c4d9;margin-bottom:8px}
 .admin-box{margin-top:28px;border-color:#7255c9}
 .admin-title{color:#b9a5ff}
-.notice{font-size:12px;line-height:1.7;min-height:18px;margin-top:12px}
+.notice{font-size:12px;line-height:1.8;min-height:18px;margin-top:12px}
 .error{color:var(--red)}
 .success{color:var(--green)}
 footer{
@@ -149,8 +185,9 @@ position:fixed;inset:0;background:#030712dd;z-index:20;
 display:flex;align-items:center;justify-content:center;padding:18px
 }
 .modal-card{
-width:min(420px,100%);background:#111a2d;border:1px solid var(--border);
-border-radius:18px;padding:24px;box-shadow:0 20px 80px #0009
+width:min(420px,100%);background:#111a2d;
+border:1px solid var(--border);border-radius:18px;
+padding:24px;box-shadow:0 20px 80px #0009
 }
 .modal-top{display:flex;justify-content:space-between;align-items:center}
 .close{border:0;background:none;color:#aab7cc;font-size:24px}
@@ -159,8 +196,7 @@ border-radius:18px;padding:24px;box-shadow:0 20px 80px #0009
 .nav{padding:12px 0}
 main{padding-top:22px}
 .panel{padding:17px}
-.slide{padding:22px}
-.pdf-frame{height:70vh;min-height:450px}
+.slide{padding:18px}
 }
 </style>
 </head>
@@ -179,25 +215,25 @@ main{padding-top:22px}
 <main class="container">
  <section class="hero">
   <div class="eyebrow">KNOWLEDGE WORKSPACE</div>
-  <h1>Everything you need to<br><span>do your work, in one place.</span></h1>
-  <p class="muted">Explore work guidelines, training materials, lessons and resources. Learn at your own pace.</p>
+  <h1>كل ما تحتاجه لإنجاز<br><span>عملك في مكان واحد.</span></h1>
+  <p class="muted">استكشف أدلة العمل والمواد التدريبية والدروس والمراجع، وتعلم بالسرعة المناسبة لك.</p>
  </section>
 
  <section id="homeView">
   <div class="section-head">
    <div>
     <div class="eyebrow">EXPLORE</div>
-    <h2>Learning Categories</h2>
-    <p class="muted">Choose a category to explore its lessons.</p>
+    <h2>أقسام التعلم</h2>
+    <p class="muted">اختر القسم لاستعراض الدروس والمواد المتاحة.</p>
    </div>
   </div>
   <div id="categoryGrid" class="grid">
-   <div class="empty">Loading materials...</div>
+   <div class="empty">جاري تحميل المواد...</div>
   </div>
  </section>
 
  <section id="lessonView" class="hidden">
-  <button class="btn secondary small back" id="backBtn">← All categories</button>
+  <button class="btn secondary small back" id="backBtn">← كل الأقسام</button>
   <div class="eyebrow">LEARNING MATERIALS</div>
   <h2 id="categoryTitle"></h2>
   <p class="muted" id="categoryDescription"></p>
@@ -205,7 +241,7 @@ main{padding-top:22px}
  </section>
 
  <section id="slideView" class="hidden">
-  <button class="btn secondary small back" id="backLessons">← Back to lessons</button>
+  <button class="btn secondary small back" id="backLessons">← الرجوع للدروس</button>
   <div class="eyebrow">INTERACTIVE LESSON</div>
   <h2 id="slideTitle"></h2>
   <p class="muted" id="slideSummary"></p>
@@ -213,8 +249,8 @@ main{padding-top:22px}
   <div id="slideDeck"></div>
 
   <div class="resource-title">
-   <h3>Lesson Resources</h3>
-   <p class="muted">Original files, images, videos and reference documents.</p>
+   <h3>ملفات ومراجع الدرس</h3>
+   <p class="muted">الملفات الأصلية والمراجع الإضافية.</p>
    <div id="lessonAssets"></div>
   </div>
  </section>
@@ -223,64 +259,64 @@ main{padding-top:22px}
   <div class="eyebrow admin-title">ADMIN WORKSPACE</div>
   <div class="section-head" style="margin-top:0">
    <div>
-    <h2>Content Management</h2>
-    <p class="muted">Manage categories, lessons and learning resources.</p>
+    <h2>إدارة المحتوى</h2>
+    <p class="muted">إدارة الأقسام والدروس والمواد التعليمية.</p>
    </div>
-   <button class="btn secondary small" id="logoutBtn">Log out</button>
+   <button class="btn secondary small" id="logoutBtn">تسجيل الخروج</button>
   </div>
 
   <form id="categoryForm">
-   <h3>Create a category</h3>
+   <h3>إنشاء قسم جديد</h3>
    <div class="field">
-    <label>Category title</label>
-    <input id="catTitle" required maxlength="100" placeholder="Example: Quality Guidelines">
+    <label>اسم القسم</label>
+    <input id="catTitle" required maxlength="100" placeholder="مثال: إرشادات الجودة">
    </div>
    <div class="field">
-    <label>Description</label>
-    <textarea id="catDescription" placeholder="Describe this category"></textarea>
+    <label>الوصف</label>
+    <textarea id="catDescription" placeholder="وصف القسم"></textarea>
    </div>
-   <button class="btn" style="margin-top:14px" type="submit">+ Create category</button>
+   <button class="btn" style="margin-top:14px" type="submit">+ إنشاء القسم</button>
   </form>
 
   <hr style="border:0;border-top:1px solid var(--border);margin:25px 0">
 
   <form id="lessonForm">
-   <h3>Create a lesson</h3>
+   <h3>إنشاء درس جديد</h3>
    <div class="field">
-    <label>Category</label>
+    <label>القسم</label>
     <select id="lessonCategory" required>
-     <option value="">Choose a category</option>
+     <option value="">اختر القسم</option>
     </select>
    </div>
    <div class="field">
-    <label>Lesson title</label>
-    <input id="newLessonTitle" required maxlength="150" placeholder="Lesson title">
+    <label>عنوان الدرس</label>
+    <input id="newLessonTitle" required maxlength="150" placeholder="عنوان الدرس">
    </div>
    <div class="field">
-    <label>Short summary</label>
-    <input id="newLessonSummary" placeholder="A short description">
+    <label>ملخص قصير</label>
+    <input id="newLessonSummary" placeholder="وصف مختصر">
    </div>
    <div class="field">
-    <label>Lesson slides content</label>
-    <textarea id="newLessonBody" placeholder="Write slide 1 here...
+    <label>محتوى السلايدات</label>
+    <textarea id="newLessonBody" placeholder="اكتب محتوى السلايد الأول...
 
-Leave one blank line between slides.
+اترك سطرًا فارغًا بين كل سلايد وآخر.
 
-Write slide 2 here..."></textarea>
-    <p class="muted">Separate each slide with a blank line.</p>
+اكتب محتوى السلايد الثاني..."></textarea>
+    <p class="muted">افصل بين السلايدات بسطر فارغ.</p>
    </div>
    <div class="field">
-    <label>Images, videos, PDF or PowerPoint</label>
+    <label>صور أو فيديوهات أو PDF أو PowerPoint</label>
     <input id="lessonFiles" type="file" multiple accept="image/*,video/mp4,video/webm,.pdf,.ppt,.pptx,.doc,.docx">
-    <p class="muted">Maximum file size: 100 MB per file.</p>
+    <p class="muted">الحد الأقصى لحجم الملف: 100 ميجابايت.</p>
    </div>
-   <button class="btn" style="margin-top:14px" id="publishLesson" type="submit">+ Publish lesson</button>
+   <button class="btn" style="margin-top:14px" id="publishLesson" type="submit">+ نشر الدرس</button>
   </form>
   <div id="adminMessage" class="notice"></div>
  </section>
 
  <div class="admin-footer">
-  <button class="admin-link" id="adminAccess">Admin Access</button>
+  <button class="admin-link" id="adminAccess">دخول المدير</button>
  </div>
  <div id="pageMessage" class="notice"></div>
 </main>
@@ -292,21 +328,21 @@ Write slide 2 here..."></textarea>
   <div class="modal-top">
    <div>
     <div class="eyebrow">RESTRICTED AREA</div>
-    <h2>Admin Access</h2>
+    <h2>دخول المدير</h2>
    </div>
    <button class="close" id="closeModal" aria-label="Close">×</button>
   </div>
-  <p class="muted">Sign in with your administrator account to manage learning materials.</p>
+  <p class="muted">سجّل الدخول بحساب المدير لإدارة المواد التعليمية.</p>
   <form id="loginForm">
    <div class="field">
-    <label>Email address</label>
+    <label>البريد الإلكتروني</label>
     <input id="adminEmail" type="email" required autocomplete="username" placeholder="Admin email">
    </div>
    <div class="field">
-    <label>Password</label>
+    <label>كلمة المرور</label>
     <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Password">
    </div>
-   <button class="btn" style="width:100%;margin-top:18px" id="loginButton" type="submit">Sign in</button>
+   <button class="btn" style="width:100%;margin-top:18px" id="loginButton" type="submit">تسجيل الدخول</button>
   </form>
   <div id="loginMessage" class="notice"></div>
  </div>
@@ -317,13 +353,21 @@ const SUPABASE_URL="https://yjjkbedtaihxhkbgynin.supabase.co";
 const SUPABASE_KEY="sb_publishable_OdYlC2XtgOaqVW1UuTVLAQ_veuoQhXr";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+if(window.pdfjsLib){
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc=
+ "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
 let currentUser=null;
 let currentProfile=null;
 let categories=[];
 let activeCategory=null;
 let activeLesson=null;
 let slides=[];
-let lastSavedBody=null;
+let activePdfUrl=null;
+let activePdfDoc=null;
+let pdfRenderObserver=null;
+let pdfLoadingPromise=null;
 
 const $=id=>document.getElementById(id);
 const manager=()=>!!currentProfile&&["admin","team_leader"].includes(currentProfile.role);
@@ -353,7 +397,7 @@ async function loadCategories(){
   .order("sort_order",{ascending:true});
 
  if(error){
-  msg("pageMessage","Could not load materials: "+error.message,"error");
+  msg("pageMessage","تعذر تحميل المواد: "+error.message,"error");
   return;
  }
 
@@ -364,7 +408,7 @@ async function loadCategories(){
  if(!categories.length){
   const empty=document.createElement("div");
   empty.className="empty";
-  empty.textContent="New learning materials will be available here soon.";
+  empty.textContent="ستظهر المواد التعليمية الجديدة هنا قريبًا.";
   grid.appendChild(empty);
  }
 
@@ -380,7 +424,7 @@ async function loadCategories(){
   title.textContent=cat.title;
 
   const desc=document.createElement("p");
-  desc.textContent=cat.description||"Explore this learning category.";
+  desc.textContent=cat.description||"استكشف الدروس الموجودة في هذا القسم.";
 
   card.append(icon,title,desc);
   card.addEventListener("click",()=>openCategory(cat));
@@ -389,7 +433,7 @@ async function loadCategories(){
 
  const select=$("lessonCategory");
  const oldValue=select.value;
- select.replaceChildren(new Option("Choose a category",""));
+ select.replaceChildren(new Option("اختر القسم",""));
 
  categories.forEach(cat=>select.add(new Option(cat.title,cat.id)));
  if(oldValue)select.value=oldValue;
@@ -411,14 +455,14 @@ async function openCategory(cat){
   .order("sort_order",{ascending:true});
 
  if(error){
-  msg("pageMessage","Could not load lessons: "+error.message,"error");
+  msg("pageMessage","تعذر تحميل الدروس: "+error.message,"error");
   return;
  }
 
  if(!data||!data.length){
   const empty=document.createElement("div");
   empty.className="empty";
-  empty.textContent="No lessons available in this category yet.";
+  empty.textContent="لا توجد دروس متاحة في هذا القسم حاليًا.";
   list.appendChild(empty);
   return;
  }
@@ -439,14 +483,14 @@ async function openCategory(cat){
 
   const open=document.createElement("button");
   open.className="btn small";
-  open.textContent="Start lesson →";
+  open.textContent="ابدأ الدرس ←";
   open.addEventListener("click",()=>openLesson(lesson));
   actions.appendChild(open);
 
   if(manager()){
    const del=document.createElement("button");
    del.className="btn danger small";
-   del.textContent="Delete lesson";
+   del.textContent="حذف الدرس";
    del.addEventListener("click",()=>deleteLesson(lesson));
    actions.appendChild(del);
   }
@@ -456,19 +500,126 @@ async function openCategory(cat){
  });
 }
 
+/* تحميل رابط PDF الأصلي للدرس */
+async function getLessonPdfUrl(lessonId){
+ const {data,error}=await db.from("lesson_assets")
+  .select("id,storage_path,display_name,asset_type,mime_type")
+  .eq("lesson_id",lessonId)
+  .order("sort_order",{ascending:true});
+
+ if(error||!data)return null;
+
+ const pdf=data.find(a=>
+  a.asset_type==="pdf"||
+  a.mime_type==="application/pdf"||
+  /\.pdf$/i.test(a.display_name||"")
+ );
+
+ if(!pdf)return null;
+
+ const {data:signed,error:signedError}=await db.storage
+  .from("labeling-materials")
+  .createSignedUrl(pdf.storage_path,3600);
+
+ if(signedError||!signed?.signedUrl)return null;
+ return signed.signedUrl;
+}
+
 async function openLesson(lesson){
  activeLesson=lesson;
  slides=splitSlides(lesson.body);
 
- if(!slides.length)slides=["This lesson has no content yet."];
+ if(!slides.length)slides=["لا يوجد محتوى لهذا الدرس حتى الآن."];
 
- lastSavedBody=null;
+ activePdfUrl=null;
+ activePdfDoc=null;
+ pdfLoadingPromise=null;
+
+ if(pdfRenderObserver){
+  pdfRenderObserver.disconnect();
+  pdfRenderObserver=null;
+ }
+
  $("slideTitle").textContent=lesson.title;
  $("slideSummary").textContent=lesson.summary||"";
+ setPage("slideView");
+
+ msg("pageMessage","جاري تجهيز صفحات الدرس...");
+
+ activePdfUrl=await getLessonPdfUrl(lesson.id);
 
  renderSlideDeck();
  await loadAssets(lesson.id);
- setPage("slideView");
+
+ msg("pageMessage","");
+}
+
+/* تحميل ملف PDF مرة واحدة فقط */
+async function getPdfDocument(){
+ if(activePdfDoc)return activePdfDoc;
+
+ if(!activePdfUrl||!window.pdfjsLib)return null;
+
+ if(!pdfLoadingPromise){
+  pdfLoadingPromise=window.pdfjsLib.getDocument({
+   url:activePdfUrl
+  }).promise;
+ }
+
+ try{
+  activePdfDoc=await pdfLoadingPromise;
+  return activePdfDoc;
+ }catch(error){
+  pdfLoadingPromise=null;
+  throw error;
+ }
+}
+
+/* عرض الصفحة الأصلية داخل السلايد المقابل */
+async function renderPdfPageInto(holder){
+ const pageNumber=Number(holder.dataset.page);
+
+ const pdf=await getPdfDocument();
+ if(!pdf){
+  holder.textContent="تعذر تحميل ملف الصفحات الأصلي.";
+  return;
+ }
+
+ if(pageNumber>pdf.numPages){
+  holder.replaceChildren();
+  const note=document.createElement("div");
+  note.className="slide-visual-label";
+  note.textContent="لا توجد صفحة أصلية مقابلة لهذا السلايد.";
+  holder.appendChild(note);
+  return;
+ }
+
+ const page=await pdf.getPage(pageNumber);
+ const baseViewport=page.getViewport({scale:1});
+
+ const availableWidth=Math.max(250,holder.clientWidth-20);
+ const scale=Math.min(2,Math.max(.65,availableWidth/baseViewport.width));
+ const viewport=page.getViewport({scale});
+
+ const canvas=document.createElement("canvas");
+ const context=canvas.getContext("2d",{alpha:false});
+
+ canvas.width=Math.ceil(viewport.width);
+ canvas.height=Math.ceil(viewport.height);
+ canvas.style.width="100%";
+ canvas.style.height="auto";
+
+ holder.replaceChildren(canvas);
+
+ await page.render({
+  canvasContext:context,
+  viewport:viewport
+ }).promise;
+
+ const label=document.createElement("div");
+ label.className="slide-visual-label";
+ label.textContent="الصفحة الأصلية "+pageNumber+" من "+pdf.numPages;
+ holder.appendChild(label);
 }
 
 function renderSlideDeck(){
@@ -477,6 +628,25 @@ function renderSlideDeck(){
 
  const total=slides.length;
  $("slideProgress").style.width="100%";
+
+ if(activePdfUrl&&window.pdfjsLib){
+  pdfRenderObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(entry.isIntersecting){
+     const holder=entry.target;
+     pdfRenderObserver.unobserve(holder);
+
+     renderPdfPageInto(holder).catch(error=>{
+      holder.replaceChildren();
+      const warning=document.createElement("div");
+      warning.className="slide-loading";
+      warning.textContent="تعذر عرض الصفحة الأصلية: "+error.message;
+      holder.appendChild(warning);
+     });
+    }
+   });
+  },{rootMargin:"900px 0px"});
+ }
 
  slides.forEach((slideText,index)=>{
   const card=document.createElement("article");
@@ -487,41 +657,57 @@ function renderSlideDeck(){
   number.className="slide-number";
   number.textContent="SLIDE "+String(index+1).padStart(2,"0")+" / "+total;
 
+  card.appendChild(number);
+
+  /* مساحة الصفحة الأصلية: صفحة 1 مع سلايد 1 وهكذا */
+  if(activePdfUrl&&window.pdfjsLib){
+   const visual=document.createElement("div");
+   visual.className="slide-visual";
+   visual.dataset.page=String(index+1);
+
+   const loading=document.createElement("div");
+   loading.className="slide-loading";
+   loading.textContent="جاري تحميل الصفحة الأصلية...";
+   visual.appendChild(loading);
+
+   card.appendChild(visual);
+
+   if(pdfRenderObserver)pdfRenderObserver.observe(visual);
+  }
+
   const content=document.createElement("div");
   content.className="slide-content";
   content.textContent=slideText;
   content.dataset.index=index;
-
-  card.append(number,content);
+  card.appendChild(content);
 
   if(manager()){
    const hint=document.createElement("div");
    hint.className="slide-edit-hint";
-   hint.textContent="Manager: click the text to edit this slide.";
+   hint.textContent="يمكنك الضغط على النص لتعديله.";
 
    const controls=document.createElement("div");
    controls.className="slide-actions";
 
    const edit=document.createElement("button");
    edit.className="btn secondary small";
-   edit.textContent="Edit slide";
+   edit.textContent="تعديل السلايد";
 
    const save=document.createElement("button");
    save.className="btn small hidden";
-   save.textContent="Save changes";
+   save.textContent="حفظ التعديلات";
 
    const cancel=document.createElement("button");
    cancel.className="btn secondary small hidden";
-   cancel.textContent="Cancel";
+   cancel.textContent="إلغاء";
 
    edit.addEventListener("click",()=>{
     content.contentEditable="true";
     content.focus();
-    content.classList.add("editing");
     edit.classList.add("hidden");
     save.classList.remove("hidden");
     cancel.classList.remove("hidden");
-    hint.textContent="Editing mode: change the text, then press Save changes.";
+    hint.textContent="عدّل النص ثم اضغط حفظ التعديلات.";
    });
 
    content.addEventListener("click",()=>{
@@ -531,18 +717,17 @@ function renderSlideDeck(){
    cancel.addEventListener("click",()=>{
     content.textContent=slides[index];
     content.contentEditable="false";
-    content.classList.remove("editing");
     edit.classList.remove("hidden");
     save.classList.add("hidden");
     cancel.classList.add("hidden");
-    hint.textContent="Manager: click the text to edit this slide.";
+    hint.textContent="يمكنك الضغط على النص لتعديله.";
    });
 
    save.addEventListener("click",async()=>{
     const newText=content.innerText.replace(/\r/g,"").trim();
 
     if(!newText){
-     msg("pageMessage","Slide content cannot be empty.","error");
+     msg("pageMessage","لا يمكن حفظ سلايد فارغ.","error");
      return;
     }
 
@@ -551,7 +736,7 @@ function renderSlideDeck(){
     const newBody=updated.join("\n\n");
 
     save.disabled=true;
-    msg("pageMessage","Saving slide changes...");
+    msg("pageMessage","جاري حفظ التعديلات...");
 
     const {error}=await db.from("lessons")
      .update({body:newBody})
@@ -560,24 +745,22 @@ function renderSlideDeck(){
     save.disabled=false;
 
     if(error){
-     msg("pageMessage","Could not save: "+error.message,"error");
+     msg("pageMessage","تعذر الحفظ: "+error.message,"error");
      return;
     }
 
-    lastSavedBody=slides.join("\n\n");
     slides=updated;
     activeLesson.body=newBody;
 
     content.textContent=newText;
     content.contentEditable="false";
-    content.classList.remove("editing");
 
     edit.classList.remove("hidden");
     save.classList.add("hidden");
     cancel.classList.add("hidden");
 
-    hint.textContent="Changes saved successfully.";
-    msg("pageMessage","Slide "+(index+1)+" saved successfully.","success");
+    hint.textContent="تم حفظ التعديلات بنجاح.";
+    msg("pageMessage","تم حفظ السلايد رقم "+(index+1)+" بنجاح.","success");
    });
 
    controls.append(edit,save,cancel);
@@ -600,7 +783,7 @@ async function loadAssets(lessonId){
  if(error||!data||!data.length){
   const empty=document.createElement("p");
   empty.className="muted";
-  empty.textContent="No additional resources for this lesson.";
+  empty.textContent="لا توجد ملفات إضافية لهذا الدرس.";
   box.appendChild(empty);
   return;
  }
@@ -625,7 +808,7 @@ async function loadAssets(lessonId){
   const url=!signedError&&signed?.signedUrl?signed.signedUrl:null;
 
   const link=document.createElement("a");
-  link.textContent=url?"Open ↗":"Unavailable";
+  link.textContent=url?"فتح الملف ↗":"غير متاح";
   link.target="_blank";
   link.rel="noopener noreferrer";
 
@@ -635,7 +818,7 @@ async function loadAssets(lessonId){
   if(manager()){
    const del=document.createElement("button");
    del.className="btn danger small";
-   del.textContent="Delete file";
+   del.textContent="حذف الملف";
    del.addEventListener("click",()=>deleteAsset(asset));
    actions.appendChild(del);
   }
@@ -644,12 +827,10 @@ async function loadAssets(lessonId){
   row.appendChild(head);
 
   if(asset.asset_type==="pdf"&&url){
-   const frame=document.createElement("iframe");
-   frame.className="pdf-frame";
-   frame.src=url+"#toolbar=1&navpanes=0&scrollbar=1";
-   frame.title=asset.display_name;
-   frame.loading="lazy";
-   row.appendChild(frame);
+   const info=document.createElement("p");
+   info.className="muted";
+   info.textContent="تظهر صفحات هذا الملف داخل السلايدات المقابلة بالأعلى إذا كان ملف PDF الخاص بالدرس.";
+   row.appendChild(info);
 
   }else if(asset.asset_type==="image"&&url){
    const img=document.createElement("img");
@@ -672,16 +853,16 @@ async function loadAssets(lessonId){
 
 async function deleteAsset(asset){
  if(!manager())return;
- if(!confirm("Delete this file permanently?"))return;
+ if(!confirm("هل تريد حذف هذا الملف نهائيًا؟"))return;
 
- msg("pageMessage","Deleting file...");
+ msg("pageMessage","جاري حذف الملف...");
 
  const {error:storageError}=await db.storage
   .from("labeling-materials")
   .remove([asset.storage_path]);
 
  if(storageError){
-  msg("pageMessage","Storage deletion failed: "+storageError.message,"error");
+  msg("pageMessage","فشل حذف الملف: "+storageError.message,"error");
   return;
  }
 
@@ -689,19 +870,19 @@ async function deleteAsset(asset){
   .delete().eq("id",asset.id);
 
  if(error){
-  msg("pageMessage","File removed from storage, but its record could not be deleted: "+error.message,"error");
+  msg("pageMessage","تم حذف الملف من التخزين لكن تعذر حذف سجله: "+error.message,"error");
   return;
  }
 
  await loadAssets(activeLesson.id);
- msg("pageMessage","File deleted successfully.","success");
+ msg("pageMessage","تم حذف الملف بنجاح.","success");
 }
 
 async function deleteLesson(lesson){
  if(!manager())return;
- if(!confirm("Delete this lesson and all its attached files permanently?"))return;
+ if(!confirm("هل تريد حذف هذا الدرس وكل الملفات المرفقة به نهائيًا؟"))return;
 
- msg("pageMessage","Deleting lesson and its files...");
+ msg("pageMessage","جاري حذف الدرس وملفاته...");
 
  const {data:assets,error:readError}=await db.from("lesson_assets")
   .select("id,storage_path")
@@ -719,7 +900,7 @@ async function deleteLesson(lesson){
    .from("labeling-materials").remove(paths);
 
   if(storageError){
-   msg("pageMessage","Could not delete attached files: "+storageError.message,"error");
+   msg("pageMessage","تعذر حذف الملفات: "+storageError.message,"error");
    return;
   }
 
@@ -727,7 +908,7 @@ async function deleteLesson(lesson){
    .delete().eq("lesson_id",lesson.id);
 
   if(assetError){
-   msg("pageMessage","Files removed, but asset records remain: "+assetError.message,"error");
+   msg("pageMessage","تم حذف الملفات لكن سجلاتها ما زالت موجودة: "+assetError.message,"error");
    return;
   }
  }
@@ -735,11 +916,11 @@ async function deleteLesson(lesson){
  const {error}=await db.from("lessons").delete().eq("id",lesson.id);
 
  if(error){
-  msg("pageMessage","Could not delete lesson: "+error.message,"error");
+  msg("pageMessage","تعذر حذف الدرس: "+error.message,"error");
   return;
  }
 
- msg("pageMessage","Lesson deleted successfully.","success");
+ msg("pageMessage","تم حذف الدرس بنجاح.","success");
 
  if(activeCategory)await openCategory(activeCategory);
 }
@@ -747,6 +928,10 @@ async function deleteLesson(lesson){
 $("backBtn").addEventListener("click",()=>setPage("homeView"));
 
 $("backLessons").addEventListener("click",()=>{
+ if(pdfRenderObserver){
+  pdfRenderObserver.disconnect();
+  pdfRenderObserver=null;
+ }
  setPage("lessonView");
 });
 
@@ -783,7 +968,7 @@ async function loadAdminProfile(){
   await db.auth.signOut();
   currentUser=null;
   currentProfile=null;
-  msg("loginMessage","This account does not have management permissions.","error");
+  msg("loginMessage","هذا الحساب لا يمتلك صلاحيات الإدارة.","error");
   return false;
  }
 
@@ -795,6 +980,11 @@ async function loadAdminProfile(){
  hide("loginModal");
 
  await loadCategories();
+
+ if(activeLesson){
+  renderSlideDeck();
+ }
+
  return true;
 }
 
@@ -802,7 +992,7 @@ $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
  $("loginButton").disabled=true;
- msg("loginMessage","Signing in...");
+ msg("loginMessage","جاري تسجيل الدخول...");
 
  try{
   const {error}=await db.auth.signInWithPassword({
@@ -815,7 +1005,7 @@ $("loginForm").addEventListener("submit",async e=>{
   const ok=await loadAdminProfile();
 
   if(ok){
-   msg("adminMessage","Welcome to your management workspace.","success");
+   msg("adminMessage","مرحبًا بك في لوحة الإدارة.","success");
    $("adminPanel").scrollIntoView({behavior:"smooth"});
   }
  }catch(err){
@@ -834,7 +1024,7 @@ $("logoutBtn").addEventListener("click",async()=>{
  hide("adminPanel");
  $("adminStatus").textContent="";
 
- msg("pageMessage","You have been signed out of Admin Access.","success");
+ msg("pageMessage","تم تسجيل الخروج من حساب المدير.","success");
 
  if(activeLesson)renderSlideDeck();
 });
@@ -846,7 +1036,7 @@ $("categoryForm").addEventListener("submit",async e=>{
  const title=$("catTitle").value.trim();
  const description=$("catDescription").value.trim();
 
- msg("adminMessage","Creating category...");
+ msg("adminMessage","جاري إنشاء القسم...");
 
  const {error}=await db.from("material_categories").insert({
   title,
@@ -862,7 +1052,7 @@ $("categoryForm").addEventListener("submit",async e=>{
  }
 
  $("categoryForm").reset();
- msg("adminMessage","Category created successfully.","success");
+ msg("adminMessage","تم إنشاء القسم بنجاح.","success");
  await loadCategories();
 });
 
@@ -888,17 +1078,17 @@ $("lessonForm").addEventListener("submit",async e=>{
  const files=Array.from($("lessonFiles").files);
 
  if(!categoryId||!title){
-  msg("adminMessage","Choose a category and enter a lesson title.","error");
+  msg("adminMessage","اختر القسم واكتب عنوان الدرس.","error");
   return;
  }
 
  if(files.some(f=>f.size>100*1024*1024)){
-  msg("adminMessage","A file exceeds the 100 MB limit.","error");
+  msg("adminMessage","يوجد ملف يتجاوز الحد الأقصى 100 ميجابايت.","error");
   return;
  }
 
  $("publishLesson").disabled=true;
- msg("adminMessage","Publishing lesson...");
+ msg("adminMessage","جاري نشر الدرس...");
 
  let lessonId=null;
 
@@ -940,11 +1130,11 @@ $("lessonForm").addEventListener("submit",async e=>{
   }
 
   $("lessonForm").reset();
-  msg("adminMessage","Lesson published successfully.","success");
+  msg("adminMessage","تم نشر الدرس بنجاح.","success");
   await loadCategories();
 
  }catch(err){
-  msg("adminMessage","Error: "+err.message+(lessonId?" The lesson may have been created; check before retrying.":""),"error");
+  msg("adminMessage","حدث خطأ: "+err.message+(lessonId?" ربما تم إنشاء الدرس؛ تحقق قبل إعادة المحاولة.":""),"error");
  }finally{
   $("publishLesson").disabled=false;
  }
