@@ -105,34 +105,20 @@ footer{border-top:1px solid var(--border);padding:22px 0;color:var(--muted);font
   <div id="lessonList"></div>
  </section>
 
- <section id="slideView" class="hidden">
+<section id="slideView" class="hidden">
   <button class="btn secondary small back" id="backLessons">← Back to lessons</button>
+
   <div class="eyebrow">INTERACTIVE LESSON</div>
   <h2 id="slideTitle"></h2>
   <p class="muted" id="slideSummary"></p>
-  <div class="slide">
-   <div class="slide-number" id="slideNumber"></div>
-   <div class="slide-content" id="slideContent"></div>
-   <div id="editHint" class="edit-hint hidden">Editing mode: click and edit the text, then save.</div>
-  </div>
-  <div class="slide-controls">
-   <button class="btn secondary" id="prevSlide">← Previous</button>
-   <span class="muted" id="slideCount"></span>
-   <button class="btn" id="nextSlide">Next →</button>
-  </div>
-  <div class="edit-controls hidden" id="editControls">
-   <button class="btn small" id="editTextBtn">Edit this slide</button>
-   <button class="btn small hidden" id="saveTextBtn">Save changes</button>
-   <button class="btn secondary small hidden" id="cancelTextBtn">Cancel</button>
-   <button class="btn secondary small" id="undoTextBtn" disabled>Undo last save</button>
-  </div>
-  <div class="progress"><div id="slideProgress"></div></div>
-  <div style="margin-top:25px">
-   <h3>Lesson Resources</h3>
-   <div id="lessonAssets"></div>
-  </div>
- </section>
 
+  <div id="slideDeck"></div>
+
+  <div style="margin-top:25px">
+    <h3>Lesson Resources</h3>
+    <div id="lessonAssets"></div>
+  </div>
+</section>
  <section id="adminPanel" class="panel admin-box hidden">
   <div class="eyebrow admin-title">ADMIN WORKSPACE</div>
   <div class="section-head" style="margin-top:0">
