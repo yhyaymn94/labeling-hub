@@ -609,6 +609,9 @@ async function getLessonPdfUrl(lessonId){
  if(error||!data)return null;
 
  const pdf=data.find(a=>
+  /ENGLISH/i.test(a.storage_path||"") ||
+  /ENGLISH/i.test(a.display_name||"")
+ ) || data.find(a=>
   a.asset_type==="pdf"||
   a.mime_type==="application/pdf"||
   /\.pdf$/i.test(a.display_name||"")
