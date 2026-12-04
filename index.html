@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -176,6 +177,17 @@ footer{
 border-top:1px solid var(--border);padding:22px 0;
 color:var(--muted);font-size:11px;text-align:center
 }
+
+/* DESIGN CREDIT */
+.footer-credit{
+margin-top:12px;
+color:#a78bfa;
+font-size:12px;
+letter-spacing:1px;
+direction:ltr;
+font-weight:800
+}
+
 .admin-footer{text-align:center;margin-top:30px}
 .admin-link{background:none;border:0;color:#71809b;font-size:11px;padding:10px}
 .admin-link:hover{color:#b9a5ff}
@@ -191,6 +203,66 @@ padding:24px;box-shadow:0 20px 80px #0009
 .modal-top{display:flex;justify-content:space-between;align-items:center}
 .close{border:0;background:none;color:#aab7cc;font-size:24px}
 .resource-title{margin-top:35px}
+
+/* LABELING HUB INTRO */
+#introScreen{
+position:fixed;
+inset:0;
+z-index:9999;
+display:flex;
+align-items:center;
+justify-content:center;
+background:radial-gradient(ellipse at center,#202d52 0%,#090e1c 75%);
+opacity:1;
+visibility:visible;
+transition:opacity .45s ease,visibility .45s ease;
+}
+#introScreen.hide{
+opacity:0;
+visibility:hidden;
+pointer-events:none;
+}
+.intro-content{
+text-align:center;
+direction:ltr;
+animation:introPop .7s ease both;
+padding:20px;
+}
+.intro-brand{
+font-size:clamp(32px,8vw,55px);
+font-weight:950;
+letter-spacing:4px;
+color:#f1f5ff;
+}
+.intro-brand span{
+background:linear-gradient(90deg,#a78bfa,#60a5fa);
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent;
+}
+.intro-caption{
+color:#91a0ba;
+font-size:11px;
+letter-spacing:3px;
+margin-top:13px;
+}
+.intro-line{
+width:55px;
+height:3px;
+margin:25px auto 0;
+border-radius:10px;
+background:linear-gradient(90deg,#a78bfa,#60a5fa);
+animation:introLine 1s ease infinite alternate;
+}
+@keyframes introPop{
+from{opacity:0;transform:translateY(15px) scale(.96)}
+to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes introLine{
+from{width:35px;opacity:.5}
+to{width:85px;opacity:1}
+}
+
 @media(max-width:600px){
 .nav{padding:12px 0}
 main{padding-top:22px}
@@ -201,6 +273,16 @@ main{padding-top:22px}
 </head>
 
 <body>
+
+<!-- INTRO SCREEN -->
+<div id="introScreen">
+ <div class="intro-content">
+  <div class="intro-brand">LABELING <span>HUB</span></div>
+  <div class="intro-caption">YOUR WORK. YOUR GUIDELINES. ONE PLACE.</div>
+  <div class="intro-line"></div>
+ </div>
+</div>
+
 <header>
  <div class="container nav">
   <div>
@@ -320,7 +402,10 @@ main{padding-top:22px}
  <div id="pageMessage" class="notice"></div>
 </main>
 
-<footer>Labeling Hub · Work Guidelines · Knowledge Workspace</footer>
+<footer>
+ Labeling Hub · Work Guidelines · Knowledge Workspace
+ <div class="footer-credit">Designed by YAYA &amp; Hamdi</div>
+</footer>
 
 <div id="loginModal" class="modal hidden">
  <div class="modal-card">
@@ -370,6 +455,21 @@ let pdfLoadingPromise=null;
 
 const $=id=>document.getElementById(id);
 const manager=()=>!!currentProfile&&["admin","team_leader"].includes(currentProfile.role);
+
+/* INTRO ANIMATION */
+window.addEventListener("load",()=>{
+ setTimeout(()=>{
+  const intro=$("introScreen");
+
+  if(intro){
+   intro.classList.add("hide");
+
+   setTimeout(()=>{
+    intro.remove();
+   },500);
+  }
+ },1100);
+});
 
 function msg(id,text,type=""){
  const el=$(id);
