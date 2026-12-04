@@ -862,7 +862,35 @@ function renderSlideDeck(){
     msg("pageMessage","تم حفظ السلايد رقم "+(index+1)+" بنجاح.","success");
    });
 
-   controls.append(edit,save,cancel);
+   const removeSlide=document.createElement("button");
+   removeSlide.className="btn danger small";
+   removeSlide.textContent="حذف السلايد";
+   removeSlide.addEventListener("click",async()=>{
+    if(!manager())return;
+    if(!confirm("هل تريد حذف هذا السلايد نهائيًا؟"))return;
+    if(slides.length<=1){
+     msg("pageMessage","لا يمكن حذف آخر سلايد في الدرس.","error");
+     return;
+    }
+    const updated=slides.filter((_,slideIndex)=>slideIndex!==index);
+    const newBody=updated.join("\n\n");
+    removeSlide.disabled=true;
+    msg("pageMessage","جاري حذف السلايد...");
+    const {error}=await db.from("lessons")
+     .update({body:newBody})
+     .eq("id",activeLesson.id);
+    removeSlide.disabled=false;
+    if(error){
+     msg("pageMessage","تعذر حذف السلايد: "+error.message,"error");
+     return;
+    }
+    slides=updated;
+    activeLesson.body=newBody;
+    renderSlideDeck();
+    msg("pageMessage","تم حذف السلايد بنجاح.","success");
+   });
+
+   controls.append(edit,save,cancel,removeSlide);
    card.append(hint,controls);
   }
 
